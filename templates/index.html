@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Social Network V11</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #121212; color: #e0e0e0; margin: 0; display: flex; justify-content: center; }
+        .container { width: 100%; max-width: 600px; padding: 20px; }
+        .header { text-align: center; margin-bottom: 30px; border-bottom: 1px solid #333; padding-bottom: 20px; }
+        h1 { color: #bb86fc; margin: 0; }
+        
+        /* Formulario de Postear */
+        .post-box { background: #1e1e1e; padding: 20px; border-radius: 12px; margin-bottom: 30px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+        textarea { width: 100%; background: #2c2c2c; border: none; color: white; padding: 10px; border-radius: 8px; resize: none; margin-bottom: 10px; }
+        button { background: #bb86fc; color: black; border: none; padding: 10px 20px; border-radius: 20px; cursor: pointer; font-weight: bold; }
+        button:hover { background: #9955e8; }
+
+        /* Lista de Posts */
+        .post { background: #1e1e1e; border-radius: 12px; padding: 20px; margin-bottom: 20px; border: 1px solid #333; }
+        .post-header { display: flex; justify-content: space-between; color: #888; font-size: 0.9em; margin-bottom: 10px; }
+        .author { color: #03dac6; font-weight: bold; }
+        .content { font-size: 1.1em; line-height: 1.5; }
+        .actions { margin-top: 15px; font-size: 0.9em; color: #bb86fc; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Red Social V11 🚀</h1>
+            <p>Powered by Flask + MongoDB + Codespaces</p>
+        </div>
+
+        <div class="post-box">
+            <textarea id="postContent" rows="3" placeholder="¿Qué estás pensando?"></textarea>
+            <button onclick="publicar()">Publicar</button>
+        </div>
+
+        <div id="feed">
+            <p style="text-align: center; color: #666;">Cargando publicaciones...</p>
+        </div>
+    </div>
+
+    <script>
+        // --- LÓGICA JAVASCRIPT ---
+        const API_URL = window.location.origin; // Detecta si es localhost o codespaces
+        
+        // Simulación de usuario logueado (Para probar rápido sin hacer login visual aún)
+        const USER_EMAIL = "eli@test.com"; 
+
+        async function cargarFeed() {
+            const response = await fetch(`${API_URL}/posts`);
+            const posts = await response.json();
+            const feedDiv = document.getElementById('feed');
+            feedDiv.innerHTML = '';
+
+            posts.forEach(post => {
+                const html = `
+                    <div class="post">
+                        <div class="post-header">
+                            <span class="author">@${post.author}</span>
+                            <span>${post.date}</span>
+                        </div>
+                        <div class="content">${post.content}</div>
+                        <div class="actions">❤️ ${post.likes} Likes</div>
+                    </div>
+                `;
+                feedDiv.innerHTML += html;
+            });
+        }
+
+        async function publicar() {
+            const content = document.getElementById('postContent').value;
+            if(!content) return alert("Escribe algo...");
+
+            const response = await fetch(`${API_URL}/posts`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    email: USER_EMAIL, // Hardcoded por ahora para testear
+                    content: content
+                })
+            });
+
+            if(response.ok) {
+                document.getElementById('postContent').value = '';
+                cargarFeed(); // Recargar el muro
+            } else {
+                alert("Error al publicar");
+            }
+        }
+
+        // Cargar al iniciar
+        cargarFeed();
+    </script>
+</body>
+</html>
