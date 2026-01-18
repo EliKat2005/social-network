@@ -1,41 +1,88 @@
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request
 from pymongo import MongoClient
+from flask_bcrypt import Bcrypt
+from datetime import datetime, timezone
 import os
 
 app = Flask(__name__)
+bcrypt = Bcrypt(app)
 
 # ─────────────────────────────────────────────────────────────
-#  ARQUITECTURA V11 - CONEXIÓN DOCKER
+#  ARQUITECTURA V11 - BACKEND
 # ─────────────────────────────────────────────────────────────
-#  Host: "db" -> Es el nombre del servicio en docker-compose.yml
-#  Al estar en la misma red de Docker, se ven por nombre.
-# ─────────────────────────────────────────────────────────────
+
+# --- CONEXIÓN MONGODB ---
 MONGO_URI = "mongodb://root:passwordV11@db:27017/social_network?authSource=admin"
 
 try:
-    # Timeout corto (5s) para no esperar eternamente si falla
     client = MongoClient(MONGO_URI, serverSelectionTimeoutMS=5000)
     db = client.social_network
-    
-    # El comando 'ping' fuerza una ida y vuelta a la BD
+    users_collection = db.users
     client.admin.command('ping')
-    status_db = "✅ CONECTADO (MongoDB 6.0 con AVX en Azure)"
-    print(status_db)
-    
+    print("✅ Base de Datos Conectada (MongoDB 6.0 AVX)")
 except Exception as e:
-    status_db = f"❌ ERROR: {str(e)}"
-    print(status_db)
+    print(f"❌ Error BD: {e}")
 
 @app.route('/')
 def home():
+    return jsonify({"status": "API Online", "version": "0.2.0 - Auth Complete"})
+
+# --- REGISTRO DE USUARIOS ---
+@app.route('/register', methods=['POST'])
+def register():
+    data = request.get_json()
+    username = data.get('username')
+    email = data.get('email')
+    password = data.get('password')
+
+    if not username or not email or not password:
+        return jsonify({"error": "Faltan datos"}), 400
+
+    if users_collection.find_one({"email": email}):
+        return jsonify({"error": "El email ya está registrado"}), 409
+
+    # Encriptar password
+    hashed_password = bcrypt.generate_password_hash(password).decode('utf-8')
+
+    new_user = {
+        "username": username,
+        "email": email,
+        "password": hashed_password,
+        "role": "user",
+        # Fix: Usar timezone aware datetime
+        "created_at": datetime.now(timezone.utc)
+    }
+
+    result = users_collection.insert_one(new_user)
+
     return jsonify({
-        "status": "online",
-        "message": "Backend de Red Social V11",
-        "database": status_db,
-        "manager": "uv + python 3.12"
-    })
+        "message": "Usuario creado exitosamente",
+        "user_id": str(result.inserted_id),
+        "username": username
+    }), 201
+
+# --- LOGIN (LA PARTE NUEVA) ---
+@app.route('/login', methods=['POST'])
+def login():
+    data = request.get_json()
+    email = data.get('email')
+    password = data.get('password')
+
+    if not email or not password:
+        return jsonify({"error": "Faltan datos"}), 400
+
+    # Buscar usuario
+    user = users_collection.find_one({"email": email})
+
+    # Verificar Hash
+    if user and bcrypt.check_password_hash(user['password'], password):
+        return jsonify({
+            "message": "Login exitoso",
+            "username": user['username'],
+            "role": user['role']
+        }), 200
+    else:
+        return jsonify({"error": "Credenciales inválidas"}), 401
 
 if __name__ == '__main__':
-    # host='0.0.0.0' es OBLIGATORIO en contenedores para que
-    # Codespaces pueda redirigir el puerto al navegador.
     app.run(debug=True, host='0.0.0.0', port=5000)
