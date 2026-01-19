@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - V11</title>
+    <style>
+        body { background-color: #121212; color: white; font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .card { background: #1e1e1e; padding: 2rem; border-radius: 12px; width: 100%; max-width: 350px; text-align: center; }
+        input { width: 100%; padding: 10px; margin: 10px 0; background: #333; border: none; color: white; border-radius: 5px; box-sizing: border-box;}
+        button { width: 100%; padding: 10px; background: #03dac6; border: none; font-weight: bold; cursor: pointer; border-radius: 5px; margin-top: 10px;}
+        a { color: #bb86fc; text-decoration: none; font-size: 0.9em; display: block; margin-top: 15px;}
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>Acceso V11 🔐</h2>
+        <input type="email" id="email" placeholder="Correo">
+        <input type="password" id="password" placeholder="Contraseña">
+        <button onclick="login()">Entrar</button>
+        <a href="/register-page">¿No tienes cuenta? Regístrate</a>
+    </div>
+
+    <script>
+        async function login() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            const res = await fetch('/login', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({email, password})
+            });
+
+            const data = await res.json();
+            
+            if(res.ok) {
+                // GUARDAMOS LA SESIÓN EN EL NAVEGADOR
+                localStorage.setItem('v11_user', JSON.stringify({
+                    username: data.username,
+                    email: email, // Necesario para postear
+                    role: data.role
+                }));
+                
+                // Redirigir a la página principal (Home)
+                window.location.href = "/"; 
+            } else {
+                alert("Error: " + data.error);
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,15 +1,12 @@
-from flask import Flask, jsonify, request, render_template 
+from flask import Flask, jsonify, request, render_template
 from pymongo import MongoClient
 from flask_bcrypt import Bcrypt
 from datetime import datetime, timezone
+from bson import ObjectId # Para manejar IDs de Mongo
 import os
 
 app = Flask(__name__)
 bcrypt = Bcrypt(app)
-
-# ─────────────────────────────────────────────────────────────
-#  ARQUITECTURA V11 - BACKEND
-# ─────────────────────────────────────────────────────────────
 
 # --- CONEXIÓN MONGODB ---
 MONGO_URI = "mongodb://root:passwordV11@db:27017/social_network?authSource=admin"
@@ -18,17 +15,29 @@ try:
     client = MongoClient(MONGO_URI, serverSelectionTimeoutMS=5000)
     db = client.social_network
     users_collection = db.users
-    client.admin.command('ping')
-    print("✅ Base de Datos Conectada (MongoDB 6.0 AVX)")
+    posts_collection = db.posts
+    print("✅ Base de Datos Conectada (Schema V2: Gamification Ready)")
 except Exception as e:
     print(f"❌ Error BD: {e}")
 
+# --- RUTAS DE VISTAS (PÁGINAS) ---
 @app.route('/')
 def home():
-    return render_template('index.html')
-    #return jsonify({"status": "API Online", "version": "0.2.0 - Auth Complete"})
+    return render_template('feed.html') # Página principal (Feed TikTok style)
 
-# --- REGISTRO DE USUARIOS ---
+@app.route('/login-page')
+def login_page():
+    return render_template('login.html')
+
+@app.route('/register-page')
+def register_page():
+    return render_template('register.html')
+
+@app.route('/profile')
+def my_profile_page():
+    return render_template('profile.html') # Nueva página de perfil
+
+# --- API: REGISTRO (CON GAMIFICACIÓN) ---
 @app.route('/register', methods=['POST'])
 def register():
     data = request.get_json()
@@ -42,95 +51,136 @@ def register():
     if users_collection.find_one({"email": email}):
         return jsonify({"error": "El email ya está registrado"}), 409
 
-    # Encriptar password
     hashed_password = bcrypt.generate_password_hash(password).decode('utf-8')
 
+    # --- SCHEMA V2: EL USUARIO MODERNO ---
     new_user = {
         "username": username,
         "email": email,
         "password": hashed_password,
         "role": "user",
-        # Fix: Usar timezone aware datetime
-        "created_at": datetime.now(timezone.utc)
+        "created_at": datetime.now(timezone.utc),
+        
+        # Privacidad y Social
+        "is_private": False, # Por defecto público
+        "followers": [],     # Lista de IDs
+        "following": [],     # Lista de IDs
+        "friends": [],       # Amigos confirmados (Mutuo)
+        "friend_requests": [], # Solicitudes pendientes
+
+        # Gamificación y Rachas
+        "reputation": 100, # Empiezas con 100 puntos
+        "streak": {
+            "days": 0,
+            "last_active": None, # Fecha último login
+            "frozen": False      # Si usó salvavidas
+        },
+        "inventory": {
+            "chests": 0,        # Cofres sin abrir
+            "skins": ["default"]
+        },
+        
+        # Intereses (Tags)
+        "tags_interest": {} 
     }
 
     result = users_collection.insert_one(new_user)
 
-    return jsonify({
-        "message": "Usuario creado exitosamente",
-        "user_id": str(result.inserted_id),
-        "username": username
-    }), 201
+    return jsonify({"message": "Cuenta creada", "username": username}), 201
 
-# --- LOGIN (LA PARTE NUEVA) ---
+# --- API: LOGIN ---
 @app.route('/login', methods=['POST'])
 def login():
     data = request.get_json()
     email = data.get('email')
     password = data.get('password')
 
-    if not email or not password:
-        return jsonify({"error": "Faltan datos"}), 400
-
-    # Buscar usuario
     user = users_collection.find_one({"email": email})
 
-    # Verificar Hash
     if user and bcrypt.check_password_hash(user['password'], password):
+        # Aquí actualizaremos la racha en el futuro
         return jsonify({
             "message": "Login exitoso",
             "username": user['username'],
-            "role": user['role']
+            "email": user['email'],
+            "role": user['role'],
+            "reputation": user.get('reputation', 0),
+            "id": str(user['_id'])
         }), 200
     else:
         return jsonify({"error": "Credenciales inválidas"}), 401
+
+# --- API: OBTENER PERFIL ---
+@app.route('/api/profile/<username>', methods=['GET'])
+def get_profile(username):
+    user = users_collection.find_one({"username": username}, {"password": 0}) # Ocultamos password
     
-# --- PUBLICACIONES (EL MURO) ---
+    if not user:
+        return jsonify({"error": "Usuario no encontrado"}), 404
 
-# 1. Crear un Post
-@app.route('/posts', methods=['POST'])
-def create_post():
+    # Convertir ObjectId a string para que JSON no falle
+    user['_id'] = str(user['_id'])
+    return jsonify(user), 200
+
+# --- LÓGICA DE POSTS V11 (CON TAGS Y PRIVACIDAD) ---
+
+@app.route('/api/posts', methods=['POST'])
+def create_post_v11():
     data = request.get_json()
-    email = data.get('email')   # En una app real, esto vendría de un Token/Sesión
-    content = data.get('content')
-
-    if not email or not content:
+    email = data.get('email')
+    content = data.get('content') # Descripción
+    video_url = data.get('video_url') # Link del video (mp4)
+    tags = data.get('tags', []) # Lista de tags ej: ["tech", "humor"]
+    visibility = data.get('visibility', 'public') # public | friends | private
+    
+    if not email or not video_url:
         return jsonify({"error": "Faltan datos"}), 400
 
-    # Buscamos al autor para obtener su ID y Username real
     user = users_collection.find_one({"email": email})
     if not user:
         return jsonify({"error": "Usuario no encontrado"}), 404
 
+    # CREAR POST V11
     new_post = {
-        "user_id": user['_id'],  # VINCULACIÓN: Guardamos la referencia al autor
+        "user_id": user['_id'],
         "author": user['username'],
         "content": content,
-        "created_at": datetime.now(timezone.utc),
-        "likes": 0  # Preparamos el terreno para los likes
+        "video_url": video_url,
+        "type": "video",
+        "tags": tags,
+        "visibility": visibility,
+        "likes": 0,
+        "created_at": datetime.now(timezone.utc)
     }
+    
+    posts_collection.insert_one(new_post)
 
-    db.posts.insert_one(new_post)
+    # --- GAMIFICACIÓN: PREMIO POR PUBLICAR ---
+    # +5 Puntos de Reputación por subir contenido
+    users_collection.update_one(
+        {"_id": user['_id']},
+        {"$inc": {"reputation": 5}}
+    )
 
-    return jsonify({"message": "Publicado en el muro exitosamente"}), 201
+    return jsonify({"message": "Publicado exitosamente (+5 Reputación)", "new_rep": user.get('reputation', 0) + 5}), 201
 
-# 2. Leer el Feed (Ver todos los posts)
-@app.route('/posts', methods=['GET'])
-def get_posts():
-    # Buscamos todos los posts y los ordenamos por fecha (el más nuevo primero)
-    # -1 en MongoDB significa "Descendente"
-    posts_cursor = db.posts.find().sort("created_at", -1)
+@app.route('/api/posts', methods=['GET'])
+def get_posts_v11():
+    # AQUÍ IMPLEMENTAREMOS LA LÓGICA DE FILTRADO (PRONTO)
+    # Por ahora, devuelve todos los públicos ordenados por fecha
+    cursor = posts_collection.find({"visibility": "public"}).sort("created_at", -1).limit(20)
     
     output = []
-    for post in posts_cursor:
+    for post in cursor:
         output.append({
             "id": str(post['_id']),
             "author": post['author'],
-            "content": post['content'],
-            "date": post['created_at'].strftime("%Y-%m-%d %H:%M"),
-            "likes": post['likes']
+            "desc": post.get('content', ''),
+            "video": post.get('video_url', ''),
+            "likes": post.get('likes', 0),
+            "tags": post.get('tags', [])
         })
-
+    
     return jsonify(output), 200
 
 if __name__ == '__main__':

@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>V11 Feed</title>
+    <style>
+        body {
+            margin: 0;
+            background-color: #000;
+            color: white;
+            font-family: 'Segoe UI', sans-serif;
+            overflow: hidden;
+        }
+
+        /* EL CONTENEDOR MAGNÉTICO (SCROLL SNAP) */
+        .feed-container {
+            height: 100vh;
+            overflow-y: scroll;
+            scroll-snap-type: y mandatory;
+            /* Esto hace la magia */
+            scrollbar-width: none;
+            /* Ocultar barra scroll en Firefox */
+        }
+
+        .feed-container::-webkit-scrollbar {
+            display: none;
+            /* Ocultar en Chrome */
+        }
+
+        /* CADA PANTALLA DE VIDEO */
+        .video-card {
+            height: 100vh;
+            width: 100%;
+            scroll-snap-align: start;
+            /* Se pega al inicio */
+            position: relative;
+            background: #111;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-bottom: 1px solid #222;
+        }
+
+        /* CAPA DE INFORMACIÓN (Sobre el video) */
+        .info-layer {
+            position: absolute;
+            bottom: 80px;
+            left: 15px;
+            width: 70%;
+            z-index: 2;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.8);
+        }
+
+        .username {
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .description {
+            font-size: 0.9em;
+            line-height: 1.3;
+        }
+
+        /* BARRA LATERAL DE ACCIONES */
+        .actions-bar {
+            position: absolute;
+            right: 10px;
+            bottom: 100px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            z-index: 2;
+            align-items: center;
+        }
+
+        .action-btn {
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .action-btn:active {
+            transform: scale(0.9);
+        }
+
+        .icon {
+            font-size: 2em;
+            display: block;
+            margin-bottom: 5px;
+            filter: drop-shadow(0px 0px 5px rgba(0, 0, 0, 0.5));
+        }
+
+        .count {
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+
+        /* VIDEO (Simulado por ahora) */
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            /* Llenar pantalla sin deformar */
+        }
+
+        /* NAVBAR INFERIOR */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            height: 60px;
+            background: rgba(0, 0, 0, 0.8);
+            /* Transparente */
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            border-top: 1px solid #333;
+            z-index: 10;
+            backdrop-filter: blur(5px);
+        }
+
+        .nav-item {
+            color: #888;
+            text-decoration: none;
+            font-size: 1.5em;
+        }
+
+        .nav-item.active {
+            color: white;
+        }
+
+        .nav-plus {
+            background: linear-gradient(45deg, #03dac6, #bb86fc);
+            width: 45px;
+            height: 30px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: black;
+        }
+
+        /* MODAL DE CARGA (Overlay) */
+        .modal-overlay {
+            display: none;
+            /* Oculto por defecto */
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-box {
+            background: #1e1e1e;
+            padding: 20px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 400px;
+            border: 1px solid #333;
+        }
+
+        .modal-input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            background: #333;
+            border: none;
+            color: white;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+
+        .modal-select {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            background: #333;
+            border: none;
+            color: white;
+            border-radius: 5px;
+        }
+
+        .tag-container {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .tag-pill {
+            background: #333;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            cursor: pointer;
+            border: 1px solid #555;
+        }
+
+        .tag-pill.selected {
+            background: #bb86fc;
+            color: black;
+            border-color: #bb86fc;
+        }
+
+        .btn-publish {
+            background: #03dac6;
+            color: black;
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1em;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 2em;
+            cursor: pointer;
+            color: #666;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="feed-container" id="feedContainer">
+        <div style="display:flex; justify-content:center; align-items:center; height:100vh;">
+            <p>Cargando V11...</p>
+        </div>
+    </div>
+
+    <div class="bottom-nav">
+        <a href="/" class="nav-item active">🏠</a>
+        <a href="#" class="nav-item">👥</a> <a href="#" class="nav-item nav-plus">➕</a>
+        <a href="#" class="nav-item">💬</a>
+        <a href="/profile" class="nav-item">👤</a>
+    </div>
+
+    <div class="modal-overlay" id="uploadModal">
+        <span class="close-btn" onclick="toggleModal()">×</span>
+        <div class="modal-box">
+            <h2 style="margin-top:0">Crear Post V11 📹</h2>
+
+            <label>Link del Video (MP4/Youtube)</label>
+            <input type="text" class="modal-input" id="newVideoUrl" placeholder="https://ejemplo.com/video.mp4">
+
+            <label>Descripción</label>
+            <textarea class="modal-input" id="newDesc" rows="2" placeholder="¿Qué estás pensando?"></textarea>
+
+            <label>Tags (Elige hasta 3)</label>
+            <div class="tag-container" id="tagList">
+                <span class="tag-pill" onclick="selectTag(this)">#tecnologia</span>
+                <span class="tag-pill" onclick="selectTag(this)">#humor</span>
+                <span class="tag-pill" onclick="selectTag(this)">#musica</span>
+                <span class="tag-pill" onclick="selectTag(this)">#educacion</span>
+                <span class="tag-pill" onclick="selectTag(this)">#vlog</span>
+            </div>
+
+            <label>Visibilidad</label>
+            <select class="modal-select" id="newVisibility">
+                <option value="public">🌍 Público</option>
+                <option value="friends">👥 Solo Amigos</option>
+                <option value="private">🔒 Privado (Solo yo)</option>
+            </select>
+
+            <button class="btn-publish" onclick="publicarV11()">Publicar (+5 Rep)</button>
+        </div>
+    </div>
+
+    <script>
+    // --- LÓGICA V11 ---
+
+    // 1. Protección de Sesión
+    const session = JSON.parse(localStorage.getItem('v11_user'));
+    if (!session) window.location.href = '/login-page';
+
+    // 2. Abrir/Cerrar Modal
+    function toggleModal() {
+        const modal = document.getElementById('uploadModal');
+        modal.style.display = (modal.style.display === 'flex') ? 'none' : 'flex';
+    }
+
+    document.querySelector('.nav-plus').addEventListener('click', (e) => {
+        e.preventDefault();
+        toggleModal();
+    });
+
+    // 3. Selección de Tags
+    let selectedTags = [];
+    function selectTag(el) {
+        const tag = el.innerText.replace('#', '');
+        if (selectedTags.includes(tag)) {
+            selectedTags = selectedTags.filter(t => t !== tag);
+            el.classList.remove('selected');
+        } else {
+            if (selectedTags.length >= 3) return alert("Máximo 3 tags");
+            selectedTags.push(tag);
+            el.classList.add('selected');
+        }
+    }
+
+    // 4. Publicar
+    async function publicarV11() {
+    const videoUrl = document.getElementById('newVideoUrl').value.trim();
+    const desc = document.getElementById('newDesc').value;
+    const user = JSON.parse(localStorage.getItem('v11_user'));
+
+    if (!videoUrl) return alert("Necesitas un link de video");
+
+    // --- TEST DE COMPATIBILIDAD V11 ---
+    const testVideo = document.createElement('video');
+    testVideo.src = videoUrl;
+
+    testVideo.onerror = function() {
+        alert("❌ Error: Este link de video no es compatible o está bloqueado por el servidor de origen. Intenta con otro link directo.");
+    };
+
+    testVideo.onloadedmetadata = async function() {
+        // Si el video carga los metadatos, significa que es válido
+        console.log("Video compatible detectado ✅");
+        
+        const res = await fetch('/api/posts', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                email: session.email,
+                content: desc,
+                video_url: videoUrl,
+                tags: selectedTags,
+                visibility: document.getElementById('newVisibility').value
+            })
+        });
+
+        if (res.ok) {
+            alert("¡Publicado con éxito! 🚀");
+            toggleModal();
+            location.reload();
+        }
+    };
+    }
+
+    // 5. Play/Pause Manual
+    function togglePlay(video) {
+        if (video.paused) video.play();
+        else video.pause();
+    }
+
+    // 6. MOTOR DE REPRODUCCIÓN (Intersection Observer)
+    const observerOptions = {
+        root: document.getElementById('feedContainer'),
+        threshold: 0.6
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            const video = entry.target.querySelector('video');
+            if (!video) return;
+            if (entry.isIntersecting) {
+                video.play().catch(() => {});
+            } else {
+                video.pause();
+            }
+        });
+    }, observerOptions);
+
+    // 7. CARGAR FEED
+    async function loadFeedReal() {
+        const container = document.getElementById('feedContainer');
+        container.innerHTML = '<div style="color:white;text-align:center;padding:50px">Cargando Feed V11...</div>';
+
+        try {
+            const res = await fetch('/api/posts');
+            const posts = await res.json();
+
+            if (posts.length === 0) {
+                container.innerHTML = '<div style="color:white;text-align:center;padding:50px">No hay posts aún.</div>';
+                return;
+            }
+
+            container.innerHTML = '';
+            posts.forEach(post => {
+                const tagsHtml = post.tags.map(t => `<span style="color:#bb86fc; font-size:0.8em; margin-right:5px">#${t}</span>`).join('');
+                const html = `
+                    <div class="video-card">
+                        <video src="${post.video}" loop muted playsinline preload="auto" 
+                               onloadeddata="this.play().catch(()=>{})" onclick="togglePlay(this)"></video>
+                        <div class="info-layer">
+                            <span class="username">@${post.author}</span>
+                            <div class="description">${post.desc} <br> ${tagsHtml}</div>
+                        </div>
+                        <div class="actions-bar">
+                            <div class="action-btn"><span class="icon">🤍</span><span class="count">${post.likes}</span></div>
+                            <div class="action-btn"><span class="icon">💬</span><span class="count">0</span></div>
+                        </div>
+                    </div>`;
+                container.innerHTML += html;
+            });
+
+            // Activar el observador para cada tarjeta nueva
+            document.querySelectorAll('.video-card').forEach(card => observer.observe(card));
+
+        } catch (e) {
+            container.innerHTML = '<div style="color:red;text-align:center;padding:50px">Error de conexión</div>';
+        }
+    }
+
+    loadFeedReal();
+</script>
+</body>
+
+</html>
