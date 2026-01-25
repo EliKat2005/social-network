@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Script de Demostración Completa - Social Network V11
+Script de Demostración Completa - Social Network EK
 Muestra todas las funcionalidades implementadas de forma interactiva
 """
 

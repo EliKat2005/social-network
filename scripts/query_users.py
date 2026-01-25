@@ -2,7 +2,7 @@ from pymongo import MongoClient
 from bson import json_util
 import json
 
-MONGO_URI = "mongodb://root:passwordV11@db:27017/social_network?authSource=admin"
+MONGO_URI = "mongodb://root:passwordEK@db:27017/social_network?authSource=admin"
 
 def main():
     try:

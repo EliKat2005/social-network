@@ -1,4 +1,4 @@
-# Social Network V11 - Red Social con Gamificación
+# Social Network EK - Red Social con Gamificación
 
 Proyecto de red social estilo TikTok con funcionalidades avanzadas de gamificación, privacidad y Time Capsules.
 
@@ -18,7 +18,7 @@ Este proyecto usa exclusivamente `uv` como gestor de paquetes/entorno. No se deb
 ### Requisitos Previos
 - Python 3.12+
 - MongoDB corriendo en `localhost:27017`
-- Usuario: `root`, Password: `passwordV11`
+- Usuario: `root`, Password: `passwordEK`
 
 ### Comandos Básicos
 
@@ -201,7 +201,7 @@ Crea usuarios de prueba y demuestra todas las funcionalidades.
 ### Variables de Entorno
 ```bash
 SECRET_KEY=tu-clave-secreta
-MONGO_URI=mongodb://root:passwordV11@localhost:27017/social_network?authSource=admin
+MONGO_URI=mongodb://root:passwordEK@localhost:27017/social_network?authSource=admin
 MAX_LIKED_BY=10000
 STREAK_DAILY_REP=3
 REP_RECEIVE_LIKE=2

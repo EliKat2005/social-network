@@ -1,0 +1,4 @@
+# Ignore all uploaded videos
+*
+# But keep this .gitignore file
+!.gitignore

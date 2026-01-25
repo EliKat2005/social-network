@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Social Network V11</title>
+    <title>Social Network EK</title>
     <style>
         body { font-family: 'Segoe UI', sans-serif; background-color: #121212; color: #e0e0e0; margin: 0; display: flex; justify-content: center; }
         .container { width: 100%; max-width: 600px; padding: 20px; }
@@ -27,7 +27,7 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>Red Social V11 🚀</h1>
+            <h1>Red Social EK 🚀</h1>
             <p>Powered by Flask + MongoDB + Codespaces</p>
         </div>
 
@@ -49,7 +49,7 @@
         const USER_EMAIL = "eli@test.com"; 
 
         async function cargarFeed() {
-            const response = await fetch(`${API_URL}/posts`);
+            const response = await fetch(`${API_URL}/api/posts`);
             const posts = await response.json();
             const feedDiv = document.getElementById('feed');
             feedDiv.innerHTML = '';
@@ -73,7 +73,7 @@
             const content = document.getElementById('postContent').value;
             if(!content) return alert("Escribe algo...");
 
-            const response = await fetch(`${API_URL}/posts`, {
+            const response = await fetch(`${API_URL}/api/posts`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({

@@ -1,5 +1,5 @@
 {
-  "name": "Social Network V11",
+  "name": "Social Network EK",
   "dockerComposeFile": "docker-compose.yml",
   "service": "app",
   "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",

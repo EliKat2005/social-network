@@ -1,4 +1,4 @@
-# 🚀 Social Network V11 - Funcionalidades Implementadas
+# 🚀 Social Network EK - Funcionalidades Implementadas
 
 ## ✅ Nivel 1: El Núcleo Social (Infraestructura Vital)
 
@@ -52,7 +52,7 @@
 
 ---
 
-## 🛡️ Nivel 2: Privacidad y Lógica de Negocio (El Sello V11)
+## 🛡️ Nivel 2: Privacidad y Lógica de Negocio (El Sello EK)
 
 ### 🔒 Lógica de Privacidad "Militar"
 
