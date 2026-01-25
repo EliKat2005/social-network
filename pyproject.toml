@@ -8,4 +8,5 @@ dependencies = [
     "flask>=3.1.2",
     "flask-bcrypt>=1.0.1",
     "pymongo>=4.16.0",
+    "pydantic>=2.5.1",
 ]
