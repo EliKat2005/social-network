@@ -30,6 +30,14 @@ REP_RECEIVE_LIKE = int(os.getenv('REP_RECEIVE_LIKE', '2'))
 REP_POST_CREATE = int(os.getenv('REP_POST_CREATE', '5'))
 CHEST_EVERY_DAYS = int(os.getenv('CHEST_EVERY_DAYS', '7'))
 
+# Helper function to make datetime timezone-aware for comparison
+def make_aware(dt):
+    """Convert naive datetime to UTC-aware datetime if needed"""
+    if dt is None:
+        return None
+    if dt.tzinfo is None:
+        return dt.replace(tzinfo=timezone.utc)
+    return dt
 
 # --- Manejo centralizado de errores ---
 @app.errorhandler(ValidationError)
@@ -52,7 +60,9 @@ def handle_general_exception(exc: Exception):
 
 # --- CONEXIÓN MONGODB ---
 # Leer URI desde variable de entorno para no hardcodear credenciales
-MONGO_URI = os.getenv('MONGO_URI', 'mongodb://root:passwordV11@db:27017/social_network?authSource=admin')
+#MONGO_URI = os.getenv('MONGO_URI', 'mongodb://root:passwordV11@db:27017/social_network?authSource=admin')
+# Debe quedar así:
+MONGO_URI = "mongodb://root:passwordV11@localhost:27017/social_network?authSource=admin"
 
 client = None
 db = None
@@ -424,7 +434,7 @@ def tap_post(post_id):
         return jsonify({"error": "post_not_found"}), 404
 
     now = datetime.now(timezone.utc)
-    unlock_at = post.get('unlock_at')
+    unlock_at = make_aware(post.get('unlock_at'))
     if not unlock_at or unlock_at <= now:
         return jsonify({"error": "not_time_capsule_or_unlocked"}), 400
 
@@ -609,7 +619,8 @@ def get_posts_v11():
         locked = False
         reveal_progress = 0
         now = datetime.now(timezone.utc)
-        if post.get('unlock_at') and post.get('unlock_at') > now:
+        unlock_at = make_aware(post.get('unlock_at'))
+        if unlock_at and unlock_at > now:
             locked = True
             # compute reveal progress for this requester
             if user:
@@ -700,7 +711,8 @@ def feed_for_you():
         locked = False
         reveal_progress = 0
         now = datetime.now(timezone.utc)
-        if post.get('unlock_at') and post.get('unlock_at') > now:
+        unlock_at = make_aware(post.get('unlock_at'))
+        if unlock_at and unlock_at > now:
             locked = True
             if user:
                 rev_map = post.get('tap_reveals', {}) or {}
@@ -747,7 +759,8 @@ def feed_friends():
         locked = False
         reveal_progress = 0
         now = datetime.now(timezone.utc)
-        if post.get('unlock_at') and post.get('unlock_at') > now:
+        unlock_at = make_aware(post.get('unlock_at'))
+        if unlock_at and unlock_at > now:
             locked = True
             rev_map = post.get('tap_reveals', {}) or {}
             user_key = str(user.get('_id'))
@@ -807,17 +820,33 @@ def get_profile_posts(username):
 
     cursor = posts_collection.find(query).sort('created_at', -1).limit(50)
     out = []
+    now = datetime.now(timezone.utc)
     for post in cursor:
         liked = False
         if requester and 'liked_by' in post and requester.get('_id') in post.get('liked_by', []):
             liked = True
+        
+        # Time capsule handling
+        locked = False
+        reveal_progress = 0
+        unlock_at = make_aware(post.get('unlock_at'))
+        if unlock_at and unlock_at > now:
+            locked = True
+            if requester:
+                rev_map = post.get('tap_reveals', {}) or {}
+                user_key = str(requester.get('_id'))
+                revealed = rev_map.get(user_key, [])
+                reveal_progress = int(len(revealed) / max(1, post.get('pieces', 100)) * 100)
+        
         out.append({
             "id": str(post['_id']),
             "video": post.get('video_url', ''),
             "desc": post.get('content', ''),
             "likes": post.get('likes', 0),
             "liked": liked,
-            "tags": post.get('tags', [])
+            "tags": post.get('tags', []),
+            "locked": locked,
+            "reveal_progress": reveal_progress
         })
 
     return jsonify(out), 200

@@ -1,5 +1,5 @@
 import os, sys, json, random, string
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 sys.path.insert(0, os.getcwd())
 from app import app
 from app import users_collection, posts_collection
@@ -148,7 +148,7 @@ print('\nPrivacy flow E2E completed successfully')
 # --- TIME CAPSULE / TAP TAP E2E
 print('\n-- TIME CAPSULE / TAP TAP E2E --')
 # Create a time-capsule post (locked) with multiple pieces
-unlock_time = (datetime.utcnow() + timedelta(seconds=60)).isoformat() + 'Z'
+unlock_time = (datetime.now(timezone.utc) + timedelta(seconds=60)).isoformat()
 tc_payload = {
     'video_url': 'http://example.com/timecapsule.mp4',
     'content': 'Time capsule test',
@@ -168,7 +168,7 @@ resp = client.get('/api/posts')
 posts = resp.get_json() or []
 tc_post = None
 for p in posts:
-    if p.get('author') == username and p.get('desc') == 'Time capsule test' or p.get('content') == 'Time capsule test':
+    if p.get('author') == username and (p.get('desc') == 'Time capsule test' or p.get('content') == 'Time capsule test'):
         tc_post = p
         break
 if not tc_post:
@@ -188,7 +188,7 @@ for i in range(max_attempts):
     if resp.status_code != 200:
         print('Tap failed (non-200) -> abort')
         sys.exit(1)
-    pct = data.get('reveal_percent') or data.get('reveal_progress') or 0
+    pct = data.get('percent') or data.get('reveal_percent') or data.get('reveal_progress') or 0
     if pct >= 100:
         print('Fully revealed after', i+1, 'taps')
         revealed = 1
