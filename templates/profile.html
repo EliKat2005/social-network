@@ -88,10 +88,8 @@
             </div>
         </div>
 
-        <div class="content-grid">
-            <div class="grid-item"></div>
-            <div class="grid-item"></div>
-            <div class="grid-item"></div>
+        <div id="postsGrid" class="content-grid">
+            <!-- Posts will render aquí -->
         </div>
 
         <div class="bottom-nav">
@@ -111,20 +109,64 @@
                 const user = await response.json();
 
                 if (response.ok) {
-                    document.getElementById('usernameDisplay').innerText = user.username;
-                    document.getElementById('emailDisplay').innerText = '@' + user.username.toLowerCase(); // Handle simple
-                    document.getElementById('repPoints').innerText = user.reputation + ' RP';
-                    document.getElementById('streakDays').innerText = user.streak.days;
-                    document.getElementById('friendsCount').innerText = user.friends.length;
-                    document.getElementById('followersCount').innerText = user.followers.length;
-                    
-                    // Color de la llama según racha (Lógica V11)
-                    const streak = user.streak.days;
-                    const fireEl = document.querySelector('.streak-icon');
-                    if(streak > 30) fireEl.style.color = '#2979ff'; // Azul
-                    else if(streak > 7) fireEl.style.color = '#ff9800'; // Naranja
-                    else fireEl.style.color = '#757575'; // Gris
+                            document.getElementById('usernameDisplay').innerText = user.username;
+                            document.getElementById('emailDisplay').innerText = '@' + user.username.toLowerCase(); // Handle simple
+                            document.getElementById('repPoints').innerText = user.reputation + ' RP';
+                            document.getElementById('streakDays').innerText = user.streak.days;
+                            document.getElementById('friendsCount').innerText = user.friends.length;
+                            document.getElementById('followersCount').innerText = user.followers.length;
+
+                            // Color de la llama según racha (Lógica V11)
+                            const streak = user.streak.days;
+                            const fireEl = document.querySelector('.streak-icon');
+                            if(streak > 30) fireEl.style.color = '#2979ff'; // Azul
+                            else if(streak > 7) fireEl.style.color = '#ff9800'; // Naranja
+                            else fireEl.style.color = '#757575'; // Gris
+
+                            // Pedir posts del perfil y renderizar grid
+                            try {
+                                const postsRes = await fetch(`/api/profile/${user.username}/posts`);
+                                if (postsRes.ok) {
+                                    const posts = await postsRes.json();
+                                    const grid = document.getElementById('postsGrid');
+                                    grid.innerHTML = '';
+                                    posts.forEach(p => {
+                                        const lockedHtml = p.locked ? (`<div class="locked-overlay" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;background:rgba(0,0,0,0.6);"><button class="tap-btn" onclick="tapProfilePost('${p.id}', this)">Tap Tap</button><div class="reveal-progress" id="progress-${p.id}" style="margin-top:8px;width:80%"><i style="width:${(p.reveal_progress||0)}%"></i></div><small id="reveal-text-${p.id}">${Math.round((p.reveal_progress||0))}%</small></div>`) : '';
+                                        const thumb = p.thumbnail || '';
+                                        grid.innerHTML += `<div class="grid-item" style="background-image: url('${thumb}'); background-size:cover; background-position:center;">
+                                            ${lockedHtml}
+                                        </div>`;
+                                    });
+                                }
+                            } catch (e) { console.warn('No se pudieron cargar posts', e); }
                 }
+            
+                        // Tap desde perfil: solicita reveal y actualiza barra
+                        async function tapProfilePost(postId, btn) {
+                            try {
+                                const session = JSON.parse(localStorage.getItem('v11_user') || '{}');
+                                const headers = { 'Content-Type': 'application/json' };
+                                if (session && session.token) headers['Authorization'] = `Bearer ${session.token}`;
+
+                                btn.disabled = true;
+                                btn.innerText = 'Tocando...';
+
+                                const res = await fetch(`/api/posts/${postId}/tap`, { method: 'POST', headers });
+                                const data = await res.json();
+                                const percent = Math.round(data.reveal_percent || data.reveal_progress || 0);
+                                const bar = document.querySelector(`#progress-${postId} > i`);
+                                const txt = document.getElementById(`reveal-text-${postId}`);
+                                if (bar) bar.style.width = (data.reveal_percent || data.reveal_progress || 0) + '%';
+                                if (txt) txt.innerText = percent + '%';
+
+                                btn.innerText = 'Tap Tap';
+                                btn.disabled = false;
+                            } catch (e) {
+                                console.error('Tap error', e);
+                                btn.innerText = 'Tap Tap';
+                                btn.disabled = false;
+                            }
+                        }
             }
             function logout() {
                 // 1. Borrar la "cookie" local

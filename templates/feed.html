@@ -231,6 +231,39 @@
             cursor: pointer;
             color: #666;
         }
+        /* Tap Tap / Locked UI */
+        .locked-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(0deg, rgba(0,0,0,0.7), rgba(0,0,0,0.2));
+            color: #ffd54f;
+            font-weight: 700;
+            font-size: 1.2em;
+            z-index: 3;
+            gap: 12px;
+            flex-direction: column;
+        }
+        .tap-btn {
+            background: linear-gradient(45deg,#ffb86b,#ff6b6b);
+            border-radius: 10px;
+            padding: 8px 12px;
+            color: black;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+        }
+        .reveal-progress {
+            width: 120px;
+            height: 8px;
+            background: rgba(255,255,255,0.12);
+            border-radius: 6px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+        .reveal-progress > i { display: block; height: 100%; background: linear-gradient(90deg,#bb86fc,#03dac6); width: 0%; }
     </style>
 </head>
 
@@ -376,6 +409,36 @@
         });
     }, observerOptions);
 
+    // 6.5 Tap Tap action: llama al endpoint y actualiza UI
+    async function tapPost(postId, btn) {
+        try {
+            const session = JSON.parse(localStorage.getItem('v11_user') || '{}');
+            const headers = { 'Content-Type': 'application/json' };
+            if (session && session.token) headers['Authorization'] = `Bearer ${session.token}`;
+
+            btn.disabled = true;
+            btn.innerText = 'Tocando...';
+
+            const res = await fetch(`/api/posts/${postId}/tap`, { method: 'POST', headers });
+            const data = await res.json();
+
+            const pct = data.reveal_percent ?? data.reveal_percent || data.reveal_percent == 0 ? data.reveal_percent : (data.reveal_percent || data.reveal_percent === 0 ? data.reveal_percent : (data.reveal_percent || 0));
+            const percent = Math.round(pct || data.reveal_percent || data.reveal_percent === 0 ? (data.reveal_percent || 0) : (data.reveal_progress || 0));
+
+            const bar = document.querySelector(`#progress-${postId} > i`);
+            const txt = document.getElementById(`reveal-text-${postId}`);
+            if (bar) bar.style.width = (data.reveal_percent || data.reveal_progress || 0) + '%';
+            if (txt) txt.innerText = Math.round((data.reveal_percent || data.reveal_progress || 0)) + '% revelado';
+
+            btn.innerText = 'Tap Tap';
+            btn.disabled = false;
+        } catch (e) {
+            console.error('Tap error', e);
+            btn.innerText = 'Tap Tap';
+            btn.disabled = false;
+        }
+    }
+
     // 7. CARGAR FEED
     async function loadFeedReal() {
         const container = document.getElementById('feedContainer');
@@ -394,13 +457,14 @@
             posts.forEach(post => {
                 const tagsHtml = post.tags.map(t => `<span style="color:#bb86fc; font-size:0.8em; margin-right:5px">#${t}</span>`).join('');
                 const html = `
-                    <div class="video-card">
+                    <div class="video-card" data-post-id="${post.id}">
                         <video src="${post.video}" loop muted playsinline preload="auto" 
                                onloadeddata="this.play().catch(()=>{})" onclick="togglePlay(this)"></video>
                         <div class="info-layer">
                             <span class="username">@${post.author}</span>
                             <div class="description">${post.desc} <br> ${tagsHtml}</div>
                         </div>
+                        ${post.locked ? (`<div class="locked-overlay" data-post-id="${post.id}">🔒 Time Capsule<br><button class="tap-btn" onclick="tapPost('${post.id}', this)">Tap Tap</button><div class="reveal-progress" id="progress-${post.id}"><i style="width:${(post.reveal_progress||0)}%"></i></div><small id="reveal-text-${post.id}">${Math.round((post.reveal_progress||0))}% revelado</small></div>`) : ''}
                         <div class="actions-bar">
                             <div class="action-btn"><span class="icon">🤍</span><span class="count">${post.likes}</span></div>
                             <div class="action-btn"><span class="icon">💬</span><span class="count">0</span></div>
