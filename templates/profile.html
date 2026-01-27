@@ -1422,11 +1422,19 @@
                     document.getElementById('socialActions').style.display = 'none';
                     document.getElementById('avatarEditBtn').style.display = 'flex';
 
+                    // Show saved tab only on own profile
+                    const savedTab = document.querySelector('.tab-item[data-tab="saved"]');
+                    if (savedTab) savedTab.style.display = 'block';
+
                     loadFriendRequests();
                 } else {
                     document.getElementById('ownProfileActions').style.display = 'none';
                     document.getElementById('socialActions').style.display = 'block';
                     document.getElementById('avatarEditBtn').style.display = 'none';
+
+                    // Hide saved tab on other users' profiles
+                    const savedTab = document.querySelector('.tab-item[data-tab="saved"]');
+                    if (savedTab) savedTab.style.display = 'none';
 
                     const meResponse = await fetch(`/api/profile/${session.username}`, { headers });
                     const me = await meResponse.json();
@@ -2036,6 +2044,17 @@
             const headers = {};
             if (session?.token) headers['Authorization'] = `Bearer ${session.token}`;
 
+            // Determine if viewing own profile
+            const isOwnProfile = session?.username === username;
+
+            // 🔒 PRIVACY: Hide highlights section if not own profile
+            const highlightsSection = document.getElementById('highlightsSection');
+            if (!isOwnProfile) {
+                if (highlightsSection) highlightsSection.style.display = 'none';
+                console.log('🔒 Highlights hidden (not own profile)');
+                return;
+            }
+
             try {
                 const res = await fetch(`/api/profile/${username}`, { headers });
                 if (res.ok) {
@@ -2050,7 +2069,6 @@
                     }
                     const highlights = userData.highlights || [];
 
-                    const highlightsSection = document.getElementById('highlightsSection');
                     const highlightsList = document.getElementById('highlightsList');
 
                     if (highlights.length > 0) {
@@ -2066,10 +2084,9 @@
                                     <div class="highlight-label">${h.highlight_title || 'Destacado'}</div>
                                 </div>
                             `).join('');
-                    } else if (isOwnProfile) {
-                        highlightsSection.style.display = 'block';
                     } else {
-                        highlightsSection.style.display = 'none';
+                        // Show empty state only for own profile
+                        highlightsSection.style.display = 'block';
                     }
                 }
             } catch (e) {
