@@ -1582,32 +1582,50 @@
 
         async function showFriendRequests() {
             const session = JSON.parse(localStorage.getItem('ek_user'));
-            const headers = { 'Authorization': `Bearer ${session.token} ` };
+            const headers = { 'Authorization': `Bearer ${session.token}` };
 
-            const res = await fetch('/api/friends/requests', { headers });
-            const requests = await res.json();
+            try {
+                const res = await fetch('/api/social/friends/requests', { headers });
 
-            const list = document.getElementById('requestsList');
-            if (requests.length === 0) {
-                list.innerHTML = `
-                                < div class="empty-state" >
+                if (!res.ok) {
+                    console.error('Error fetching friend requests:', res.status);
+                    const list = document.getElementById('requestsList');
+                    list.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-icon">❌</div>
+                            <div class="empty-text">Error al cargar solicitudes</div>
+                        </div>
+                    `;
+                    document.getElementById('requestsModal').classList.add('open');
+                    return;
+                }
+
+                const requests = await res.json();
+
+                const list = document.getElementById('requestsList');
+                if (!requests || requests.length === 0) {
+                    list.innerHTML = `
+                        <div class="empty-state">
                             <div class="empty-icon">📭</div>
                             <div class="empty-text">No hay solicitudes pendientes</div>
-                        </div >
-                                `;
-            } else {
-                list.innerHTML = requests.map(req => `
-                                < div class="request-item" >
+                        </div>
+                    `;
+                } else {
+                    list.innerHTML = requests.map(req => `
+                        <div class="request-item">
                             <span class="request-username">@${req.username}</span>
                             <div class="request-actions">
                                 <button class="btn-accept" onclick="acceptRequest('${req.username}')">✓</button>
                                 <button class="btn-reject" onclick="rejectRequest('${req.username}')">✗</button>
                             </div>
-                        </div >
-                                `).join('');
-            }
+                        </div>
+                    `).join('');
+                }
 
-            document.getElementById('requestsModal').classList.add('open');
+                document.getElementById('requestsModal').classList.add('open');
+            } catch (error) {
+                console.error('Error in showFriendRequests:', error);
+            }
         }
 
         function closeRequests() {
