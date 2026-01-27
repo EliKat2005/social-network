@@ -934,6 +934,195 @@
                 padding: 0 10px;
             }
         }
+
+        /* User List Modal - Instagram Style */
+        .user-list-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .user-list-modal-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.65);
+        }
+
+        .user-list-modal-content {
+            position: relative;
+            background: #0a0a0a;
+            border-radius: 12px;
+            width: 400px;
+            max-width: 90vw;
+            max-height: 400px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
+        }
+
+        .user-list-modal-header {
+            padding: 16px;
+            border-bottom: 1px solid #262626;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-list-modal-header h3 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .modal-close-btn {
+            background: none;
+            border: none;
+            color: #888;
+            font-size: 28px;
+            cursor: pointer;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.2s;
+        }
+
+        .modal-close-btn:hover {
+            color: #fff;
+        }
+
+        .user-list-modal-body {
+            overflow-y: auto;
+            flex: 1;
+            padding: 8px 0;
+        }
+
+        .user-list-modal-body::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .user-list-modal-body::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .user-list-modal-body::-webkit-scrollbar-thumb {
+            background: #262626;
+            border-radius: 4px;
+        }
+
+        .user-list-item {
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: background 0.2s;
+        }
+
+        .user-list-item:hover {
+            background: #121212;
+        }
+
+        .user-list-item-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+            cursor: pointer;
+        }
+
+        .user-list-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #262626;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .user-list-details {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .user-list-username {
+            font-size: 14px;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 2px;
+        }
+
+        .user-list-reputation {
+            font-size: 12px;
+            color: #888;
+        }
+
+        .user-list-action {
+            flex-shrink: 0;
+        }
+
+        .user-list-follow-btn {
+            padding: 6px 16px;
+            border-radius: 8px;
+            border: none;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .user-list-follow-btn.following {
+            background: #262626;
+            color: #fff;
+        }
+
+        .user-list-follow-btn.following:hover {
+            background: #333;
+        }
+
+        .user-list-follow-btn.not-following {
+            background: #0095f6;
+            color: #fff;
+        }
+
+        .user-list-follow-btn.not-following:hover {
+            background: #1877f2;
+        }
+
+        .user-list-empty {
+            padding: 40px 20px;
+            text-align: center;
+            color: #888;
+        }
+
+        .user-list-empty-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        @media (max-width: 768px) {
+            .user-list-modal-content {
+                width: 100%;
+                max-width: none;
+                border-radius: 0;
+                max-height: 70vh;
+            }
+        }
     </style>
 </head>
 
@@ -2110,13 +2299,198 @@
             }
         }
 
-        // Followers/Following
-        function showFollowers() {
-            alert('Función en desarrollo: Ver seguidores');
+        // Followers/Following Modal
+        async function showFollowers() {
+            const session = JSON.parse(localStorage.getItem('ek_user'));
+            if (!session || !session.token) {
+                console.error('No session or token found');
+                alert('Sesión no válida. Por favor inicia sesión nuevamente.');
+                return;
+            }
+
+            try {
+                console.log('Fetching followers for:', currentProfileUsername);
+                const res = await fetch(`/api/social/followers/${currentProfileUsername}`, {
+                    headers: { 'Authorization': `Bearer ${session.token}` }
+                });
+
+                console.log('Followers response status:', res.status);
+
+                if (res.ok) {
+                    const followers = await res.json();
+                    console.log('Followers data:', followers);
+                    showUserListModal(followers, 'Seguidores');
+                } else if (res.status === 401) {
+                    // Token expired - redirect to login
+                    alert('Tu sesión ha expirado. Por favor inicia sesión nuevamente.');
+                    localStorage.removeItem('ek_user');
+                    window.location.href = '/login';
+                } else {
+                    const errorData = await res.json();
+                    console.error('Error response:', errorData);
+                    alert(`Error al cargar seguidores: ${errorData.error || 'Error desconocido'}`);
+                }
+            } catch (e) {
+                console.error('Error loading followers:', e);
+                alert('Error al cargar seguidores');
+            }
         }
 
-        function showFollowing() {
-            alert('Función en desarrollo: Ver siguiendo');
+        async function showFollowing() {
+            const session = JSON.parse(localStorage.getItem('ek_user'));
+            if (!session || !session.token) {
+                console.error('No session or token found');
+                alert('Sesión no válida. Por favor inicia sesión nuevamente.');
+                return;
+            }
+
+            try {
+                console.log('Fetching following for:', currentProfileUsername);
+                const res = await fetch(`/api/social/following/${currentProfileUsername}`, {
+                    headers: { 'Authorization': `Bearer ${session.token}` }
+                });
+
+                console.log('Following response status:', res.status);
+
+                if (res.ok) {
+                    const following = await res.json();
+                    console.log('Following data:', following);
+                    showUserListModal(following, 'Siguiendo');
+                } else if (res.status === 401) {
+                    // Token expired - redirect to login
+                    alert('Tu sesión ha expirado. Por favor inicia sesión nuevamente.');
+                    localStorage.removeItem('ek_user');
+                    window.location.href = '/login';
+                } else {
+                    const errorData = await res.json();
+                    console.error('Error response:', errorData);
+                    alert(`Error al cargar siguiendo: ${errorData.error || 'Error desconocido'}`);
+                }
+            } catch (e) {
+                console.error('Error loading following:', e);
+                alert('Error al cargar siguiendo');
+            }
+        }
+
+        function showUserListModal(users, title) {
+            const modal = document.getElementById('userListModal');
+            const modalTitle = document.getElementById('userListModalTitle');
+            const modalBody = document.getElementById('userListModalBody');
+
+            modalTitle.textContent = title;
+
+            if (users.length === 0) {
+                modalBody.innerHTML = `
+                    <div class="user-list-empty">
+                        <div class="user-list-empty-icon">👥</div>
+                        <div>No hay ${title.toLowerCase()} aún</div>
+                    </div>
+                `;
+            } else {
+                const session = JSON.parse(localStorage.getItem('ek_user'));
+                modalBody.innerHTML = users.map(user => {
+                    const isAnonymous = user.is_anonymous || user.username === 'Anónimo';
+                    const isOwnProfile = session && user.username === session.username;
+
+                    let actionButton = '';
+                    if (!isAnonymous && !isOwnProfile) {
+                        // Determine if we're following this user
+                        const isFollowing = currentUser && currentUser.following &&
+                            currentUser.following.includes(user.id);
+
+                        actionButton = `
+                            <div class="user-list-action">
+                                <button 
+                                    class="user-list-follow-btn ${isFollowing ? 'following' : 'not-following'}"
+                                    onclick="toggleFollowFromModal('${user.username}', this)"
+                                    data-username="${user.username}">
+                                    ${isFollowing ? 'Siguiendo' : 'Seguir'}
+                                </button>
+                            </div>
+                        `;
+                    }
+
+                    const avatarContent = isAnonymous ? '👤' : user.username.charAt(0).toUpperCase();
+
+                    return `
+                        <div class="user-list-item">
+                            <div class="user-list-item-info" onclick="${isAnonymous ? '' : `window.location.href='/profile?user=${user.username}'`}">
+                                <div class="user-list-avatar">${avatarContent}</div>
+                                <div class="user-list-details">
+                                    <div class="user-list-username">${user.username}</div>
+                                    <div class="user-list-reputation">${isAnonymous ? 'Perfil privado' : `${user.reputation || 0} RP`}</div>
+                                </div>
+                            </div>
+                            ${actionButton}
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            modal.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+
+            console.log('✅ Modal display set. Current style:', modal.style.display);
+            console.log('✅ Modal element:', modal);
+            console.log('✅ Body overflow:', document.body.style.overflow);
+        }
+
+        function closeUserListModal() {
+            console.log('❌ Closing modal');
+            const modal = document.getElementById('userListModal');
+            modal.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        async function toggleFollowFromModal(username, button) {
+            const session = JSON.parse(localStorage.getItem('ek_user'));
+            if (!session) return;
+
+            const isCurrentlyFollowing = button.classList.contains('following');
+            const method = isCurrentlyFollowing ? 'DELETE' : 'POST';
+
+            button.disabled = true;
+
+            try {
+                const res = await fetch('/api/social/follow', {
+                    method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${session.token}`
+                    },
+                    body: JSON.stringify({ target_username: username })
+                });
+
+                if (res.ok) {
+                    // Toggle UI
+                    if (isCurrentlyFollowing) {
+                        button.classList.remove('following');
+                        button.classList.add('not-following');
+                        button.textContent = 'Seguir';
+                    } else {
+                        button.classList.remove('not-following');
+                        button.classList.add('following');
+                        button.textContent = 'Siguiendo';
+                    }
+
+                    // Reload profile data in background to update counts
+                    loadProfile(currentProfileUsername);
+                } else {
+                    const data = await res.json();
+                    if (data.message === 'friend_request_sent_instead_of_follow') {
+                        alert('Solicitud de amistad enviada');
+                        button.textContent = 'Solicitado';
+                        button.disabled = true;
+                    } else {
+                        alert('Error al actualizar seguimiento');
+                    }
+                }
+            } catch (e) {
+                console.error('Error toggling follow:', e);
+                alert('Error al actualizar seguimiento');
+            } finally {
+                button.disabled = false;
+            }
         }
 
         function sendMessage() {
@@ -2138,6 +2512,21 @@
         const usernameParam = urlParams.get('user');
         loadProfile(usernameParam);
     </script>
+
+    <!-- Followers/Following Modal (at body level for proper positioning) -->
+    <div class="user-list-modal" id="userListModal" style="display: none;">
+        <div class="user-list-modal-overlay" onclick="closeUserListModal()"></div>
+        <div class="user-list-modal-content">
+            <div class="user-list-modal-header">
+                <h3 id="userListModalTitle">Seguidores</h3>
+                <button class="modal-close-btn" onclick="closeUserListModal()">×</button>
+            </div>
+            <div class="user-list-modal-body" id="userListModalBody">
+                <!-- Users will be loaded here -->
+            </div>
+        </div>
+    </div>
+
 </body>
 
 </html>
