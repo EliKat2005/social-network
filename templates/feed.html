@@ -1,13 +1,18 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>EK - Tu Red Social</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             background: #000;
@@ -112,7 +117,7 @@
         }
 
         video::-webkit-media-controls-panel {
-            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent);
         }
 
         /* Gradient overlay */
@@ -122,7 +127,7 @@
             left: 0;
             right: 0;
             height: 50%;
-            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent);
             pointer-events: none;
             border-radius: 0 0 12px 12px;
         }
@@ -514,7 +519,9 @@
         }
 
         @keyframes spin {
-            to { transform: rotate(360deg); }
+            to {
+                transform: rotate(360deg);
+            }
         }
 
         /* Locked Post Overlay */
@@ -526,7 +533,7 @@
             border-radius: 12px;
             overflow: hidden;
         }
-        
+
         .puzzle-grid {
             position: absolute;
             inset: 0;
@@ -537,7 +544,7 @@
             background: #0f0f1e;
             padding: 2px;
         }
-        
+
         .puzzle-piece {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             border-radius: 4px;
@@ -545,21 +552,21 @@
             position: relative;
             overflow: hidden;
         }
-        
+
         .puzzle-piece::before {
             content: '';
             position: absolute;
             inset: 0;
-            background: linear-gradient(45deg, rgba(255,255,255,0.1) 0%, transparent 100%);
+            background: linear-gradient(45deg, rgba(255, 255, 255, 0.1) 0%, transparent 100%);
         }
-        
+
         .puzzle-piece.revealed {
             background: transparent;
             transform: scale(0.95);
             opacity: 0;
             pointer-events: none;
         }
-        
+
         .puzzle-info {
             position: absolute;
             inset: 0;
@@ -570,7 +577,7 @@
             pointer-events: none;
             z-index: 1;
         }
-        
+
         .puzzle-info .tap-btn {
             pointer-events: all;
         }
@@ -609,6 +616,7 @@
         }
     </style>
 </head>
+
 <body>
     <!-- Header -->
     <div class="top-header">
@@ -649,18 +657,27 @@
             <div class="form-group">
                 <label class="form-label">Video</label>
                 <div style="display:flex; gap:10px; margin-bottom:10px;">
-                    <button type="button" class="tab-option" id="tabFile" onclick="switchVideoTab('file')" style="flex:1; padding:10px; border:2px solid #667eea; background:#667eea; color:white; border-radius:8px; cursor:pointer; font-weight:600;">📁 Subir Archivo</button>
-                    <button type="button" class="tab-option" id="tabUrl" onclick="switchVideoTab('url')" style="flex:1; padding:10px; border:2px solid #e5e7eb; background:transparent; color:#666; border-radius:8px; cursor:pointer; font-weight:600;">🔗 URL/YouTube</button>
+                    <button type="button" class="tab-option" id="tabFile" onclick="switchVideoTab('file')"
+                        style="flex:1; padding:10px; border:2px solid #667eea; background:#667eea; color:white; border-radius:8px; cursor:pointer; font-weight:600;">📁
+                        Subir Archivo</button>
+                    <button type="button" class="tab-option" id="tabUrl" onclick="switchVideoTab('url')"
+                        style="flex:1; padding:10px; border:2px solid #e5e7eb; background:transparent; color:#666; border-radius:8px; cursor:pointer; font-weight:600;">🔗
+                        URL/YouTube</button>
                 </div>
-                
+
                 <div id="fileUploadSection">
-                    <input type="file" class="form-input" id="newVideoFile" accept="video/mp4,video/webm,video/ogg,video/mkv,video/x-matroska,video/avi,video/x-msvideo" style="padding:8px;">
-                    <small style="color:#8e8e93; font-size:13px; margin-top:6px; display:block;">🎬 Formatos: MP4, WebM, MKV, AVI, OGG (Max 200MB) - Se comprimirá automáticamente manteniendo alta calidad</small>
+                    <input type="file" class="form-input" id="newVideoFile"
+                        accept="video/mp4,video/webm,video/ogg,video/mkv,video/x-matroska,video/avi,video/x-msvideo"
+                        style="padding:8px;">
+                    <small style="color:#8e8e93; font-size:13px; margin-top:6px; display:block;">🎬 Formatos: MP4, WebM,
+                        MKV, AVI, OGG (Max 200MB) - Se comprimirá automáticamente manteniendo alta calidad</small>
                 </div>
-                
+
                 <div id="urlInputSection" style="display:none;">
-                    <input type="text" class="form-input" id="newVideoUrl" placeholder="https://youtube.com/watch?v=... o https://ejemplo.com/video.mp4">
-                    <small style="color:#8e8e93; font-size:13px; margin-top:6px; display:block;">🔗 YouTube, URL directa, o deja vacío para solo texto</small>
+                    <input type="text" class="form-input" id="newVideoUrl"
+                        placeholder="https://youtube.com/watch?v=... o https://ejemplo.com/video.mp4">
+                    <small style="color:#8e8e93; font-size:13px; margin-top:6px; display:block;">🔗 YouTube, URL
+                        directa, o deja vacío para solo texto</small>
                 </div>
             </div>
 
@@ -686,14 +703,18 @@
 
             <div class="form-group">
                 <label class="form-label" style="display:flex; align-items:center; gap:8px;">
-                    <input type="checkbox" id="timeCapsuleEnabled" onchange="toggleTimeCapsule()" style="width:auto; cursor:pointer;">
+                    <input type="checkbox" id="timeCapsuleEnabled" onchange="toggleTimeCapsule()"
+                        style="width:auto; cursor:pointer;">
                     ⏳ Time Capsule (Publicación Bloqueada)
                 </label>
-                <div id="timeCapsuleOptions" style="display:none; margin-top:12px; padding:12px; background:rgba(102,126,234,0.1); border-radius:8px; border:1px solid rgba(102,126,234,0.3);">
+                <div id="timeCapsuleOptions"
+                    style="display:none; margin-top:12px; padding:12px; background:rgba(102,126,234,0.1); border-radius:8px; border:1px solid rgba(102,126,234,0.3);">
                     <div>
-                        <label style="display:block; margin-bottom:4px; font-size:14px; color:#8e8e93;">🗓️ Fecha de Desbloqueo</label>
+                        <label style="display:block; margin-bottom:4px; font-size:14px; color:#8e8e93;">🗓️ Fecha de
+                            Desbloqueo</label>
                         <input type="datetime-local" class="form-input" id="unlockDate" style="font-size:14px;">
-                        <small style="color:#8e8e93; font-size:12px; display:block; margin-top:4px;">⚡ El sistema calculará automáticamente la dificultad basándose en el tiempo de espera</small>
+                        <small style="color:#8e8e93; font-size:12px; display:block; margin-top:4px;">⚡ El sistema
+                            calculará automáticamente la dificultad basándose en el tiempo de espera</small>
                     </div>
                 </div>
             </div>
@@ -763,7 +784,7 @@
             const enabled = document.getElementById('timeCapsuleEnabled').checked;
             const options = document.getElementById('timeCapsuleOptions');
             options.style.display = enabled ? 'block' : 'none';
-            
+
             if (enabled) {
                 // Set default unlock date to 1 hour from now
                 const now = new Date();
@@ -779,23 +800,23 @@
                 const video = document.createElement('video');
                 video.preload = 'metadata';
                 video.muted = true;
-                
-                video.onloadedmetadata = async function() {
+
+                video.onloadedmetadata = async function () {
                     URL.revokeObjectURL(video.src);
-                    
+
                     // Obtener el video real para captura de frames
                     const videoElement = document.createElement('video');
                     videoElement.src = URL.createObjectURL(file);
                     videoElement.muted = true;
                     videoElement.playsInline = true;
-                    
+
                     await videoElement.play();
                     videoElement.pause();
-                    
+
                     // Mantener dimensiones originales o reducir proporcionalmente si es muy grande
                     let width = video.videoWidth;
                     let height = video.videoHeight;
-                    
+
                     // Máximo 1920x1080 para mantener calidad
                     const maxDimension = 1920;
                     if (width > maxDimension || height > maxDimension) {
@@ -803,61 +824,61 @@
                         width = Math.floor(width * ratio);
                         height = Math.floor(height * ratio);
                     }
-                    
+
                     // Asegurar dimensiones pares (requerido por algunos codecs)
                     width = width % 2 === 0 ? width : width - 1;
                     height = height % 2 === 0 ? height : height - 1;
-                    
+
                     // Capturar stream del video directamente (mejor calidad)
                     const stream = videoElement.captureStream(60); // 60 FPS para fluidez
-                    
+
                     // Configuración de alta calidad
                     const options = {
                         mimeType: 'video/webm;codecs=vp9',
                         videoBitsPerSecond: 5000000, // 5 Mbps - alta calidad
                         audioBitsPerSecond: 128000   // 128 kbps audio
                     };
-                    
+
                     // Fallback si VP9 no está disponible
                     if (!MediaRecorder.isTypeSupported(options.mimeType)) {
                         options.mimeType = 'video/webm;codecs=vp8';
                         options.videoBitsPerSecond = 4000000;
                     }
-                    
+
                     const mediaRecorder = new MediaRecorder(stream, options);
                     const chunks = [];
-                    
+
                     mediaRecorder.ondataavailable = e => {
                         if (e.data.size > 0) {
                             chunks.push(e.data);
                         }
                     };
-                    
+
                     mediaRecorder.onstop = () => {
                         videoElement.pause();
                         URL.revokeObjectURL(videoElement.src);
-                        
+
                         const blob = new Blob(chunks, { type: 'video/webm' });
                         const originalSize = file.size;
                         const compressedSize = blob.size;
                         const reduction = ((originalSize - compressedSize) / originalSize * 100).toFixed(1);
-                        
-                        console.log(`✅ Video comprimido: ${(originalSize/1024/1024).toFixed(2)}MB → ${(compressedSize/1024/1024).toFixed(2)}MB (${reduction}% reducción)`);
+
+                        console.log(`✅ Video comprimido: ${(originalSize / 1024 / 1024).toFixed(2)}MB → ${(compressedSize / 1024 / 1024).toFixed(2)}MB (${reduction}% reducción)`);
                         resolve(blob);
                     };
-                    
+
                     mediaRecorder.onerror = (e) => {
                         console.error('Error en MediaRecorder:', e);
                         reject(e);
                     };
-                    
+
                     // Iniciar grabación
                     mediaRecorder.start();
-                    
+
                     // Reproducir el video completo para capturarlo
                     videoElement.currentTime = 0;
                     videoElement.play();
-                    
+
                     // Detener cuando termine el video
                     videoElement.onended = () => {
                         setTimeout(() => {
@@ -867,7 +888,7 @@
                         }, 500);
                     };
                 };
-                
+
                 video.onerror = reject;
                 video.src = URL.createObjectURL(file);
             });
@@ -879,7 +900,7 @@
             const tabUrl = document.getElementById('tabUrl');
             const fileSection = document.getElementById('fileUploadSection');
             const urlSection = document.getElementById('urlInputSection');
-            
+
             if (mode === 'file') {
                 tabFile.style.background = '#667eea';
                 tabFile.style.color = 'white';
@@ -906,7 +927,7 @@
             const desc = document.getElementById('newDesc').value.trim();
             const videoUrl = document.getElementById('newVideoUrl').value.trim();
             const videoFile = document.getElementById('newVideoFile').files[0];
-            
+
             if (!desc && !videoUrl && !videoFile) {
                 return alert('Escribe algo o agrega un video');
             }
@@ -920,38 +941,38 @@
             formData.append('content', desc);
             formData.append('tags', JSON.stringify(selectedTags));
             formData.append('visibility', document.getElementById('newVisibility').value);
-            
+
             // Time Capsule options
             const timeCapsuleEnabled = document.getElementById('timeCapsuleEnabled').checked;
             if (timeCapsuleEnabled) {
                 const unlockDate = document.getElementById('unlockDate').value;
-                
+
                 if (!unlockDate) {
                     return alert('Debes establecer una fecha de desbloqueo para el Time Capsule');
                 }
-                
+
                 const unlockTime = new Date(unlockDate).getTime();
                 const now = Date.now();
-                
+
                 if (unlockTime <= now) {
                     return alert('La fecha de desbloqueo debe ser en el futuro');
                 }
-                
+
                 formData.append('unlock_at', new Date(unlockDate).toISOString());
                 // Las piezas se calculan automáticamente en el backend
             }
-            
+
             try {
                 if (videoFile) {
                     // Mostrar mensaje de compresión
                     const originalText = document.querySelector('.btn-primary').textContent;
                     document.querySelector('.btn-primary').textContent = 'Comprimiendo video...';
                     document.querySelector('.btn-primary').disabled = true;
-                    
+
                     // Comprimir video en el navegador
                     const compressedBlob = await compressVideo(videoFile);
                     formData.append('video', compressedBlob, videoFile.name.replace(/\.[^/.]+$/, '') + '.webm');
-                    
+
                     document.querySelector('.btn-primary').textContent = 'Subiendo...';
                 } else if (videoUrl) {
                     formData.append('video_url', videoUrl);
@@ -1006,7 +1027,7 @@
                 const res = await fetch(`/api/posts/${postId}/comments`);
                 const comments = await res.json();
                 const list = document.getElementById('commentsList');
-                
+
                 if (comments.length === 0) {
                     list.innerHTML = '<div class="empty-state"><div class="empty-icon">💬</div><div class="empty-text">Sé el primero en comentar</div></div>';
                     return;
@@ -1070,32 +1091,58 @@
             }
         }
 
+        // Toggle Save
+        async function toggleSave(postId, btn) {
+            const isSaved = btn.classList.contains('saved');
+            const method = isSaved ? 'DELETE' : 'POST';
+
+            try {
+                const res = await fetch(`/api/posts/${postId}/save`, {
+                    method,
+                    headers: { 'Authorization': `Bearer ${session.token}` }
+                });
+
+                if (res.ok) {
+                    btn.classList.toggle('saved');
+                    const iconEl = btn.querySelector('.action-icon');
+                    if (iconEl) {
+                        iconEl.textContent = btn.classList.contains('saved') ? '🔖' : '📑';
+                    }
+                } else {
+                    alert('Error al guardar el post');
+                }
+            } catch (e) {
+                console.error(e);
+                alert('Error al guardar el post');
+            }
+        }
+
         // Tap Tap Reveal
         async function tapReveal(postId, btn) {
             const overlay = document.getElementById(`overlay-${postId}`);
             const puzzleGrid = document.getElementById(`puzzle-${postId}`);
             const progressText = overlay.querySelector('.reveal-text');
             const infoText = overlay.querySelector('.reveal-info');
-            
+
             try {
                 // Deshabilitar botón temporalmente
                 btn.disabled = true;
                 btn.textContent = 'Revelando...';
-                
+
                 const res = await fetch(`/api/posts/${postId}/tap`, {
                     method: 'POST',
                     headers: { 'Authorization': `Bearer ${session.token}` }
                 });
 
                 const data = await res.json();
-                
+
                 if (res.status === 429) {
                     // Límite diario alcanzado
                     alert(`⏰ ${data.message}\n\n📊 Taps hoy: ${data.taps_today}/${data.daily_limit}`);
                     btn.textContent = 'Límite Alcanzado';
                     return;
                 }
-                
+
                 if (res.ok) {
                     // Revelar piezas del rompecabezas
                     if (data.newly_revealed && data.newly_revealed.length > 0) {
@@ -1108,7 +1155,7 @@
                             }, i * 100); // Animar cada pieza con delay
                         });
                     }
-                    
+
                     // Actualizar progreso
                     if (progressText) {
                         progressText.textContent = `${data.percent}% revelado`;
@@ -1117,14 +1164,14 @@
                         const remaining = data.daily_limit - data.taps_today;
                         infoText.textContent = `+${data.pixels_revealed} piezas | ${remaining} taps restantes hoy | ${data.days_remaining} días`;
                     }
-                    
+
                     if (data.unlocked) {
                         setTimeout(() => {
                             alert('🎉 ¡Time Capsule desbloqueado!');
                             loadFeedReal(true);
                         }, data.newly_revealed.length * 100 + 500);
                     }
-                    
+
                     btn.textContent = 'Tap Tap!';
                 } else {
                     alert(data.error || 'Error al hacer tap');
@@ -1138,23 +1185,23 @@
                 btn.disabled = false;
             }
         }
-        
+
         // Inicializar grid de rompecabezas
         function initPuzzleGrid(postId, revealedIndices) {
             const puzzleGrid = document.getElementById(`puzzle-${postId}`);
             if (!puzzleGrid) return;
-            
+
             // Crear 100 piezas (10x10)
             for (let i = 0; i < 100; i++) {
                 const piece = document.createElement('div');
                 piece.className = 'puzzle-piece';
                 piece.dataset.piece = i;
-                
+
                 // Marcar piezas ya reveladas
                 if (revealedIndices && revealedIndices.includes(i)) {
                     piece.classList.add('revealed');
                 }
-                
+
                 puzzleGrid.appendChild(piece);
             }
         }
@@ -1176,23 +1223,23 @@
         // Load Feed
         async function loadFeedReal(keepPosition = false) {
             const container = document.getElementById('feedContainer');
-            
+
             // Guardar posición actual del scroll
             const scrollPos = keepPosition ? container.scrollTop : 0;
             const currentPostId = keepPosition ? getCurrentVisiblePost() : null;
-            
+
             container.innerHTML = '<div class="empty-state"><div class="loader"></div></div>';
-            
+
             try {
                 const headers = { 'Authorization': `Bearer ${session.token}` };
                 let endpoint = '/api/feed/for-you';
-                
+
                 if (currentFeed === 'friends') {
                     endpoint = '/api/feed/friends';
                 }
 
                 const res = await fetch(endpoint, { headers });
-                
+
                 if (!res.ok) {
                     container.innerHTML = `<div class="empty-state"><div class="empty-icon">⚠️</div><div class="empty-title">Error</div><div class="empty-text">No se pudo cargar el feed</div></div>`;
                     return;
@@ -1203,12 +1250,12 @@
                 if (posts.length === 0) {
                     let message = 'Aún no hay posts';
                     let tip = 'Sé el primero en publicar algo increíble!';
-                    
+
                     if (currentFeed === 'friends') {
                         message = 'No hay posts de amigos';
                         tip = 'Ve a perfiles de otros usuarios y haz amigos!';
                     }
-                    
+
                     container.innerHTML = `
                         <div class="empty-state">
                             <div class="empty-icon">📱</div>
@@ -1224,9 +1271,9 @@
                     const card = document.createElement('div');
                     card.className = 'video-card';
                     card.dataset.postId = post.id; // Guardar ID para scroll
-                    
+
                     const tagsHtml = (post.tags || []).map(t => `<span class="tag">#${t}</span>`).join('');
-                    
+
                     // Detectar si es YouTube
                     const youtubeId = getYouTubeId(post.video);
                     let videoHtml = '';
@@ -1243,7 +1290,7 @@
                     } else if (post.video) {
                         videoHtml = `<video loop playsinline controls onclick="event.stopPropagation()"><source src="${post.video}" type="video/mp4"></video>`;
                     }
-                    
+
                     card.innerHTML = `
                         <div class="video-wrapper">
                             ${videoHtml}
@@ -1278,15 +1325,15 @@
                                     <div class="action-icon">💬</div>
                                     <div class="action-count">0</div>
                                 </div>
-                                <div class="action-btn">
-                                    <div class="action-icon">🔗</div>
+                                <div class="action-btn ${post.saved ? 'saved' : ''}" id="save-btn-${post.id}" onclick="toggleSave('${post.id}', this)">
+                                    <div class="action-icon">${post.saved ? '🔖' : '📑'}</div>
                                 </div>
                             </div>
                         </div>
                     `;
-                    
+
                     container.appendChild(card);
-                    
+
                     // Inicializar puzzle grid si está bloqueado
                     if (post.locked) {
                         // Necesitamos esperar a que el DOM se actualice
@@ -1301,10 +1348,10 @@
                     entries.forEach(entry => {
                         const video = entry.target.querySelector('video');
                         const ytPlayer = entry.target.querySelector('.yt-player');
-                        
+
                         if (entry.isIntersecting) {
                             if (video) {
-                                video.play().catch(() => {});
+                                video.play().catch(() => { });
                             } else if (ytPlayer) {
                                 // Reproducir video de YouTube
                                 ytPlayer.contentWindow.postMessage('{"event":"command","func":"playVideo","args":""}', '*');
@@ -1321,7 +1368,7 @@
                 }, { threshold: 0.6 });
 
                 document.querySelectorAll('.video-card').forEach(card => observer.observe(card));
-                
+
                 // Restaurar posición del scroll
                 if (keepPosition) {
                     if (currentPostId) {
@@ -1341,13 +1388,13 @@
                 container.innerHTML = '<div class="empty-state"><div class="empty-icon">⚠️</div><div class="empty-text">Error de conexión</div></div>';
             }
         }
-        
+
         // Obtener el post visible actualmente
         function getCurrentVisiblePost() {
             const cards = document.querySelectorAll('.video-card');
             const container = document.getElementById('feedContainer');
             const containerRect = container.getBoundingClientRect();
-            
+
             for (const card of cards) {
                 const rect = card.getBoundingClientRect();
                 if (rect.top >= containerRect.top && rect.top < containerRect.bottom) {
@@ -1356,9 +1403,9 @@
             }
             return null;
         }
-        
+
         // Interceptar navegación del navegador
-        window.addEventListener('pageshow', function(event) {
+        window.addEventListener('pageshow', function (event) {
             // Si viene del caché (botón atrás), recargar manteniendo posición
             if (event.persisted || sessionStorage.getItem('ek_feed_loaded') === 'true') {
                 loadFeedReal(true);
@@ -1374,4 +1421,5 @@
         loadFeedReal();
     </script>
 </body>
+
 </html>

@@ -13,6 +13,6 @@ def register_blueprints(app):
     
     app.register_blueprint(auth_bp)
     app.register_blueprint(posts_bp, url_prefix='/api')
-    app.register_blueprint(social_bp, url_prefix='/api')
-    app.register_blueprint(gamification_bp, url_prefix='/api')
+    app.register_blueprint(social_bp, url_prefix='/api/social')
+    app.register_blueprint(gamification_bp, url_prefix='/api/gamification')
     app.register_blueprint(views_bp)

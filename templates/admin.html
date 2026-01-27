@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - EK</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #000;
+            color: #fff;
+            padding: 20px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #333;
+        }
+        .title { font-size: 24px; font-weight: 700; color: #fff; }
+        .back-btn {
+            background: #333; color: white; border: none;
+            padding: 8px 16px; border-radius: 8px; cursor: pointer;
+            text-decoration: none; font-size: 14px;
+        }
+        
+        .reports-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #111;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #222;
+        }
+        th {
+            background: #1a1a1a;
+            color: #888;
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+        tr:hover { background: #161616; }
+        
+        .badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .badge-post { background: #2563eb; color: #dbeafe; }
+        .badge-user { background: #7c3aed; color: #f3e8ff; }
+        
+        .btn-action {
+            padding: 6px 12px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            margin-right: 5px;
+            transition: opacity 0.2s;
+        }
+        .btn-action:hover { opacity: 0.8; }
+        .btn-dismiss { background: #333; color: #ccc; }
+        .btn-delete { background: #dc2626; color: white; }
+        .btn-ban { background: #000; border: 1px solid #dc2626; color: #dc2626; }
+        .btn-view { background: #059669; color: white; text-decoration: none; display: inline-block; }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="title">🛡️ Panel de Administración</div>
+        <a href="/" class="back-btn">Volver al Feed</a>
+    </div>
+
+    <div id="reportsContainer">
+        <div class="empty-state">Cargando reportes...</div>
+    </div>
+
+    <script>
+        async function loadReports() {
+            const session = JSON.parse(localStorage.getItem('ek_user'));
+            if (!session || session.role !== 'admin') {
+                window.location.href = '/';
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/admin/reports', {
+                    headers: { 'Authorization': `Bearer ${session.token}` }
+                });
+                
+                if (!res.ok) throw new Error('Unauthorized');
+                
+                const reports = await res.json();
+                renderReports(reports);
+            } catch (e) {
+                console.error(e);
+                document.getElementById('reportsContainer').innerHTML = '<div class="empty-state">Error al cargar reportes</div>';
+            }
+        }
+
+        function renderReports(reports) {
+            const container = document.getElementById('reportsContainer');
+            
+            if (reports.length === 0) {
+                container.innerHTML = '<div class="empty-state">✅ No hay reportes pendientes</div>';
+                return;
+            }
+
+            let html = `
+                <table class="reports-table">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Tipo</th>
+                            <th>Motivo</th>
+                            <th>ID Objetivo</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            reports.forEach(r => {
+                const date = new Date(r.created_at).toLocaleDateString();
+                const badgeClass = r.target_type === 'post' ? 'badge-post' : 'badge-user';
+                const viewLink = r.target_type === 'post' ? `/?post=${r.target_id}` : `/profile?user_id=${r.target_id}`; // Note: profile usually takes username, but for admin ID is safer if available
+                
+                html += `
+                    <tr id="row-${r.id}">
+                        <td style="color:#888;">${date}</td>
+                        <td><span class="badge ${badgeClass}">${r.target_type}</span></td>
+                        <td>${r.reason}</td>
+                        <td style="font-family:monospace; font-size:12px;">${r.target_id}</td>
+                        <td>
+                            ${r.target_type === 'post' ? 
+                                `<a href="/?post=${r.target_id}" target="_blank" class="btn-action btn-view">Ver</a>` : 
+                                `<button class="btn-action btn-view" onclick="alert('ID: ${r.target_id}')">ID</button>`
+                            }
+                            <button class="btn-action btn-dismiss" onclick="takeAction('${r.id}', 'dismiss')">Descartar</button>
+                            ${r.target_type === 'post' ? 
+                                `<button class="btn-action btn-delete" onclick="takeAction('${r.id}', 'delete_content')">Borrar Post</button>` : ''
+                            }
+                            <button class="btn-action btn-ban" onclick="takeAction('${r.id}', 'ban_user')">Banear Usuario</button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        async function takeAction(reportId, action) {
+            if (!confirm('¿Estás seguro de realizar esta acción?')) return;
+            
+            const session = JSON.parse(localStorage.getItem('ek_user'));
+            try {
+                const res = await fetch(`/api/admin/reports/${reportId}/action`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${session.token}`
+                    },
+                    body: JSON.stringify({ action })
+                });
+                
+                if (res.ok) {
+                    // Remove row
+                    const row = document.getElementById(`row-${reportId}`);
+                    if (row) row.remove();
+                    
+                    // Check if empty
+                    if (document.querySelectorAll('tbody tr').length === 0) {
+                        loadReports();
+                    }
+                } else {
+                    alert('Error al procesar acción');
+                }
+            } catch (e) {
+                console.error(e);
+                alert('Error de conexión');
+            }
+        }
+
+        loadReports();
+    </script>
+</body>
+</html>

@@ -1,662 +1,772 @@
 <!DOCTYPE html>
-    <html lang="es">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Perfil EK</title>
-        <style>
-            * { margin: 0; padding: 0; box-sizing: border-box; }
-            body { background-color: #000; color: white; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; margin: 0; padding-bottom: 60px;}
-            
-            /* Cover Photo (como Instagram/TikTok) */
-            .cover-photo {
-                width: 100%;
-                height: 180px;
-                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-                position: relative;
-                overflow: hidden;
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-cache="no-cache, no-store, must-revalidate">
+    <meta http-pragma="no-cache">
+    <meta http-expires="0">
+    <title>Perfil - EK</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #000;
+            color: white;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            margin: 0;
+            padding-bottom: 60px;
+        }
+
+        /* Profile Header - No cover photo for cleaner look */
+        .profile-header {
+            background: #0a0a0a;
+            padding: 30px 20px 20px;
+            position: relative;
+        }
+
+        .avatar-section {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 16px;
+        }
+
+        .avatar-wrapper {
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .avatar {
+            width: 90px;
+            height: 90px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            border: 3px solid #1a1a1a;
+            object-fit: cover;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .avatar:hover {
+            transform: scale(1.05);
+        }
+
+        .avatar-edit-btn {
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 3px solid #0a0a0a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .avatar-edit-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .profile-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-width: 0;
+        }
+
+        .username-display {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            letter-spacing: -0.5px;
+        }
+
+        .handle-display {
+            font-size: 15px;
+            color: #999;
+            font-weight: 400;
+        }
+
+        /* Bio Section */
+        .bio-section {
+            margin-bottom: 20px;
+        }
+
+        .bio-text {
+            font-size: 15px;
+            line-height: 1.6;
+            color: #e8e8e8;
+            margin-bottom: 12px;
+        }
+
+        .bio-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            font-size: 14px;
+            color: #999;
+        }
+
+        .bio-link {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Stats Bar */
+        .stats-bar {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            padding: 15px;
+            background: #111;
+            border-radius: 12px;
+        }
+
+        .stat-item {
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .stat-val {
+            font-size: 20px;
+            font-weight: 700;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin: 16px 0;
+        }
+
+        .btn-primary {
+            flex: 1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            flex: 1;
+            background: #1a1a1a;
+            color: white;
+            border: 1px solid #333;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-secondary:hover {
+            background: #222;
+            border-color: #444;
+        }
+
+        .btn-icon {
+            background: #1a1a1a;
+            color: white;
+            border: 1px solid #333;
+            width: 44px;
+            height: 44px;
+            padding: 0;
+            border-radius: 10px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-icon:hover {
+            background: #222;
+        }
+
+        /* Stories Highlight (como Instagram) */
+        .stories-highlights {
+            padding: 20px;
+            background: #0a0a0a;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        .highlights-scroll {
+            display: flex;
+            gap: 15px;
+        }
+
+        .highlight-item {
+            display: inline-block;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .highlight-circle {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            padding: 3px;
+            margin-bottom: 5px;
+        }
+
+        .highlight-inner {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: #1a1a1a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .highlight-label {
+            font-size: 11px;
+            color: #e0e0e0;
+            max-width: 70px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* Tabs Navigation */
+        .tabs-nav {
+            display: flex;
+            border-bottom: 1px solid #222;
+            background: #0a0a0a;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .tab-item {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            color: #666;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .tab-item.active {
+            color: white;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-item:hover {
+            color: #999;
+        }
+
+        /* Grid de Posts (Instagram style) */
+        .content-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2px;
+            padding: 2px;
+            background: #000;
+        }
+
+        .grid-item {
+            background: #1a1a1a;
+            aspect-ratio: 1/1;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .grid-item img,
+        .grid-item video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .grid-item-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .grid-item:hover .grid-item-overlay {
+            opacity: 1;
+        }
+
+        .grid-stat {
+            color: white;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* Gamification */
+        .gamification-card {
+            background: linear-gradient(135deg, #1a1a1a 0%, #0a0a0a 100%);
+            margin: 0 20px 20px;
+            padding: 20px;
+            border-radius: 16px;
+            border: 1px solid #222;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .reputation-info {
+            text-align: left;
+        }
+
+        .rep-points {
+            color: #03dac6;
+            font-weight: 700;
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+
+        .rep-level {
+            color: #888;
+            font-size: 13px;
+        }
+
+        .streak-section {
+            text-align: right;
+        }
+
+        .streak-icon {
+            font-size: 40px;
+            margin-bottom: 5px;
+        }
+
+        .streak-label {
+            color: #888;
+            font-size: 12px;
+        }
+
+        .btn-lifesaver {
+            background: #ff9800;
+            color: black;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-top: 8px;
+            font-weight: 600;
+        }
+
+        /* Modals */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.open {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #1a1a1a;
+            padding: 25px;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: #888;
+            font-size: 28px;
+            cursor: pointer;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+        }
+
+        /* Edit Profile Form */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            color: #888;
+            font-size: 13px;
+            margin-bottom: 8px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-input {
+            width: 100%;
+            background: #0a0a0a;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 12px;
+            color: white;
+            font-size: 14px;
+        }
+
+        .form-textarea {
+            width: 100%;
+            background: #0a0a0a;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 12px;
+            color: white;
+            font-size: 14px;
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-input:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .char-counter {
+            text-align: right;
+            color: #666;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        /* Request Item */
+        .request-item {
+            background: #0a0a0a;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #222;
+        }
+
+        .request-username {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .request-actions button {
+            margin-left: 8px;
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-accept {
+            background: #4caf50;
+            color: white;
+        }
+
+        .btn-reject {
+            background: #f44336;
+            color: white;
+        }
+
+        /* Empty State */
+        .empty-state {
+            padding: 60px 20px;
+            text-align: center;
+        }
+
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+            opacity: 0.3;
+        }
+
+        .empty-text {
+            color: #666;
+            font-size: 14px;
+        }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 70px;
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            padding: 0 20px;
+            z-index: 1000;
+        }
+
+        .nav-item {
+            font-size: 28px;
+            color: #666;
+            text-decoration: none;
+            padding: 12px 20px;
+            border-radius: 12px;
+            transition: all 0.2s;
+        }
+
+        .nav-item.active,
+        .nav-item:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* File Upload */
+        .upload-area {
+            border: 2px dashed #333;
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .upload-area:hover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+            opacity: 0.5;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .profile-header {
+                padding: 20px 16px;
             }
-            .cover-photo img {
-                width: 100%;
-                height: 100%;
-                object-fit: cover;
-            }
-            .cover-edit-btn {
-                position: absolute;
-                bottom: 10px;
-                right: 10px;
-                background: rgba(0,0,0,0.6);
-                border: none;
-                color: white;
-                padding: 8px 15px;
-                border-radius: 20px;
-                cursor: pointer;
-                backdrop-filter: blur(10px);
-            }
-            
-            /* Profile Header */
-            .profile-header { 
-                background: #0a0a0a;
-                padding: 0 20px 20px;
-                position: relative;
-            }
-            
+
             .avatar-section {
-                display: flex;
-                align-items: flex-end;
-                margin-top: -50px;
-                margin-bottom: 15px;
+                gap: 12px;
             }
-            
-            .avatar-wrapper {
-                position: relative;
+
+            .avatar {
+                width: 80px;
+                height: 80px;
             }
-            
-            .avatar { 
-                width: 100px;
-                height: 100px;
-                background: #333;
-                border-radius: 50%;
-                border: 4px solid #000;
-                object-fit: cover;
-                cursor: pointer;
+
+            .username-display {
+                font-size: 20px;
             }
-            
-            .avatar-edit-btn {
-                position: absolute;
-                bottom: 0;
-                right: 0;
-                background: #667eea;
-                width: 32px;
-                height: 32px;
-                border-radius: 50%;
-                border: 3px solid #000;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                cursor: pointer;
+
+            .handle-display {
+                font-size: 14px;
+            }
+
+            .stats-bar {
+                padding: 12px;
+                margin: 16px 0;
+            }
+
+            .stat-val {
+                font-size: 18px;
+            }
+
+            .stat-label {
+                font-size: 11px;
+            }
+
+            .action-buttons {
+                gap: 8px;
+            }
+
+            .btn-primary,
+            .btn-secondary {
+                padding: 10px 16px;
+                font-size: 14px;
+            }
+
+            .btn-icon {
+                width: 40px;
+                height: 40px;
                 font-size: 16px;
             }
-            
-            .profile-info {
-                flex: 1;
-                margin-left: 20px;
-                margin-bottom: 10px;
+
+            .content-grid {
+                grid-template-columns: repeat(2, 1fr) !important;
+                gap: 3px !important;
             }
-            
-            .username-display {
-                font-size: 24px;
-                font-weight: 700;
-                margin-bottom: 2px;
+
+            .tabs-nav {
+                justify-content: space-around;
             }
-            
-            .handle-display {
-                color: #888;
-                font-size: 14px;
-                margin-bottom: 8px;
+
+            .tab-item {
+                font-size: 13px;
+                padding: 12px 16px;
             }
-            
-            /* Bio */
-            .bio-section {
-                margin: 15px 0;
-                line-height: 1.5;
-            }
-            
-            .bio-text {
-                font-size: 14px;
-                color: #e0e0e0;
-                white-space: pre-wrap;
-                margin-bottom: 8px;
-            }
-            
-            .bio-links {
-                display: flex;
+        }
+
+        @media (max-width: 480px) {
+            .stats-bar {
                 flex-wrap: wrap;
                 gap: 8px;
-                margin-top: 8px;
-            }
-            
-            .bio-link {
-                color: #667eea;
-                text-decoration: none;
-                font-size: 14px;
-                display: flex;
-                align-items: center;
-                gap: 4px;
-            }
-            
-            /* Stats Bar */
-            .stats-bar { 
-                display: flex;
-                justify-content: space-around;
-                margin: 20px 0;
-                padding: 15px;
-                background: #111;
-                border-radius: 12px;
-            }
-            .stat-item { 
-                text-align: center;
-                cursor: pointer;
-            }
-            .stat-val { 
-                font-size: 20px;
-                font-weight: 700;
-                display: block;
-                margin-bottom: 4px;
-            }
-            .stat-label { 
-                font-size: 12px;
-                color: #888;
-                text-transform: uppercase;
-                letter-spacing: 0.5px;
             }
 
-            /* Action Buttons */
-            .action-buttons {
-                display: flex;
-                gap: 8px;
-                margin: 15px 0;
-            }
-            
-            .btn-primary {
-                flex: 1;
-                background: #667eea;
-                color: white;
-                border: none;
-                padding: 10px;
-                border-radius: 8px;
-                cursor: pointer;
-                font-weight: 600;
-                font-size: 14px;
-                transition: all 0.2s;
-            }
-            
-            .btn-primary:hover {
-                background: #5568d3;
-                transform: translateY(-1px);
-            }
-            
-            .btn-secondary {
-                flex: 1;
-                background: #1a1a1a;
-                color: white;
-                border: 1px solid #333;
-                padding: 10px;
-                border-radius: 8px;
-                cursor: pointer;
-                font-weight: 600;
-                font-size: 14px;
-            }
-            
-            .btn-icon {
-                background: #1a1a1a;
-                border: 1px solid #333;
-                color: white;
-                padding: 10px 15px;
-                border-radius: 8px;
-                cursor: pointer;
-                font-size: 16px;
+            .stat-item {
+                flex: 1 1 calc(50% - 8px);
+                min-width: 120px;
             }
 
-            /* Stories Highlight (como Instagram) */
-            .stories-highlights {
-                padding: 20px;
-                background: #0a0a0a;
-                overflow-x: auto;
-                white-space: nowrap;
-            }
-            
-            .highlights-scroll {
-                display: flex;
-                gap: 15px;
-            }
-            
-            .highlight-item {
-                display: inline-block;
-                text-align: center;
-                cursor: pointer;
-            }
-            
-            .highlight-circle {
-                width: 70px;
-                height: 70px;
-                border-radius: 50%;
-                background: linear-gradient(135deg, #667eea, #764ba2);
-                padding: 3px;
-                margin-bottom: 5px;
-            }
-            
-            .highlight-inner {
-                width: 100%;
-                height: 100%;
-                border-radius: 50%;
-                background: #1a1a1a;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-size: 24px;
-            }
-            
-            .highlight-label {
-                font-size: 11px;
-                color: #e0e0e0;
-                max-width: 70px;
-                overflow: hidden;
-                text-overflow: ellipsis;
-                white-space: nowrap;
-            }
-            
-            /* Tabs Navigation */
-            .tabs-nav {
-                display: flex;
-                border-bottom: 1px solid #222;
-                background: #0a0a0a;
-                position: sticky;
-                top: 0;
-                z-index: 10;
-            }
-            
-            .tab-item {
-                flex: 1;
-                padding: 15px;
-                text-align: center;
-                color: #666;
-                cursor: pointer;
-                border-bottom: 2px solid transparent;
-                transition: all 0.2s;
-            }
-            
-            .tab-item.active {
-                color: white;
-                border-bottom-color: #667eea;
-            }
-            
-            .tab-item:hover {
-                color: #999;
+            .content-grid {
+                grid-template-columns: repeat(1, 1fr) !important;
             }
 
-            /* Grid de Posts (Instagram style) */
-            .content-grid { 
-                display: grid;
-                grid-template-columns: repeat(3, 1fr);
-                gap: 2px;
-                padding: 2px;
-                background: #000;
+            .username-display {
+                font-size: 18px;
             }
-            
-            .grid-item { 
-                background: #1a1a1a;
-                aspect-ratio: 1/1;
-                position: relative;
-                overflow: hidden;
-                cursor: pointer;
-            }
-            
-            .grid-item img, .grid-item video {
-                width: 100%;
-                height: 100%;
-                object-fit: cover;
-            }
-            
-            .grid-item-overlay {
-                position: absolute;
-                inset: 0;
-                background: rgba(0,0,0,0.3);
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                gap: 15px;
-                opacity: 0;
-                transition: opacity 0.2s;
-            }
-            
-            .grid-item:hover .grid-item-overlay {
-                opacity: 1;
-            }
-            
-            .grid-stat {
-                color: white;
-                font-weight: 600;
-                display: flex;
-                align-items: center;
-                gap: 5px;
-            }
-            
-            /* Gamification */
-            .gamification-card { 
-                background: linear-gradient(135deg, #1a1a1a 0%, #0a0a0a 100%);
-                margin: 0 20px 20px;
-                padding: 20px;
-                border-radius: 16px;
-                border: 1px solid #222;
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-            }
-            
-            .reputation-info { 
-                text-align: left;
-            }
-            
-            .rep-points { 
-                color: #03dac6;
-                font-weight: 700;
-                font-size: 24px;
-                margin-bottom: 4px;
-            }
-            
-            .rep-level {
-                color: #888;
-                font-size: 13px;
-            }
-            
-            .streak-section {
-                text-align: right;
-            }
-            
-            .streak-icon { 
-                font-size: 40px;
-                margin-bottom: 5px;
-            }
-            
-            .streak-label {
-                color: #888;
-                font-size: 12px;
-            }
-            
-            .btn-lifesaver { 
-                background: #ff9800;
-                color: black;
-                border: none;
-                padding: 8px 15px;
-                border-radius: 20px;
-                cursor: pointer;
-                font-size: 12px;
-                margin-top: 8px;
-                font-weight: 600;
-            }
-            
-            /* Modals */
-            .modal { 
-                display: none;
-                position: fixed;
-                inset: 0;
-                background: rgba(0,0,0,0.95);
-                z-index: 1000;
-                align-items: center;
-                justify-content: center;
-                padding: 20px;
-            }
-            
-            .modal.open { 
-                display: flex;
-            }
-            
-            .modal-content { 
-                background: #1a1a1a;
-                padding: 25px;
-                border-radius: 20px;
-                width: 100%;
-                max-width: 500px;
-                max-height: 80vh;
-                overflow-y: auto;
-            }
-            
-            .modal-header {
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                margin-bottom: 20px;
-            }
-            
-            .modal-title {
-                font-size: 20px;
-                font-weight: 700;
-            }
-            
-            .modal-close {
-                background: none;
-                border: none;
-                color: #888;
-                font-size: 28px;
-                cursor: pointer;
-                padding: 0;
-                width: 32px;
-                height: 32px;
-            }
-            
-            /* Edit Profile Form */
-            .form-group {
-                margin-bottom: 20px;
-            }
-            
-            .form-label {
-                display: block;
-                color: #888;
-                font-size: 13px;
-                margin-bottom: 8px;
-                font-weight: 600;
-                text-transform: uppercase;
-                letter-spacing: 0.5px;
-            }
-            
-            .form-input {
-                width: 100%;
-                background: #0a0a0a;
-                border: 1px solid #333;
-                border-radius: 8px;
-                padding: 12px;
-                color: white;
-                font-size: 14px;
-            }
-            
-            .form-textarea {
-                width: 100%;
-                background: #0a0a0a;
-                border: 1px solid #333;
-                border-radius: 8px;
-                padding: 12px;
-                color: white;
-                font-size: 14px;
-                min-height: 100px;
-                resize: vertical;
-            }
-            
-            .form-input:focus, .form-textarea:focus {
-                outline: none;
-                border-color: #667eea;
-            }
-            
-            .char-counter {
-                text-align: right;
-                color: #666;
-                font-size: 12px;
-                margin-top: 4px;
-            }
-            
-            /* Request Item */
-            .request-item { 
-                background: #0a0a0a;
-                padding: 15px;
-                margin: 10px 0;
-                border-radius: 12px;
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                border: 1px solid #222;
-            }
-            
-            .request-username { 
-                color: #667eea;
-                font-weight: 600;
-            }
-            
-            .request-actions button { 
-                margin-left: 8px;
-                padding: 8px 16px;
-                border-radius: 20px;
-                border: none;
-                cursor: pointer;
-                font-weight: 600;
-            }
-            
-            .btn-accept { 
-                background: #4caf50;
-                color: white;
-            }
-            
-            .btn-reject { 
-                background: #f44336;
-                color: white;
-            }
-            
-            /* Empty State */
-            .empty-state {
-                padding: 60px 20px;
-                text-align: center;
-            }
-            
-            .empty-icon {
-                font-size: 64px;
-                margin-bottom: 16px;
-                opacity: 0.3;
-            }
-            
-            .empty-text {
-                color: #666;
-                font-size: 14px;
-            }
-            
-            /* Bottom Nav */
-            .bottom-nav { 
-                position: fixed;
-                bottom: 0;
-                width: 100%;
-                background: #0a0a0a;
-                display: flex;
-                justify-content: space-around;
-                padding: 12px 0;
-                border-top: 1px solid #222;
-                z-index: 100;
-            }
-            
-            .nav-item { 
-                color: #666;
-                text-decoration: none;
-                font-size: 24px;
-                padding: 8px 20px;
-                transition: all 0.2s;
-            }
-            
-            .nav-item.active { 
-                color: #667eea;
-            }
-            
-            /* File Upload */
-            .upload-area {
-                border: 2px dashed #333;
-                border-radius: 12px;
-                padding: 30px;
-                text-align: center;
-                cursor: pointer;
-                transition: all 0.2s;
-            }
-            
-            .upload-area:hover {
-                border-color: #667eea;
-                background: rgba(102, 126, 234, 0.05);
-            }
-            
-            .upload-icon {
-                font-size: 48px;
-                margin-bottom: 10px;
-                opacity: 0.5;
-            }
-            
-            input[type="file"] {
-                display: none;
-            }
-        </style>
-    </head>
-    <body>
-        <!-- Cover Photo -->
-        <div class="cover-photo" id="coverPhoto">
-            <img id="coverImage" src="" alt="" style="display: none;">
-            <button class="cover-edit-btn" id="coverEditBtn" style="display: none;" onclick="uploadCover()">
-                📸 Cambiar portada
-            </button>
-        </div>
+        }
 
-        <!-- Profile Header -->
-        <div class="profile-header">
-            <div class="avatar-section">
-                <div class="avatar-wrapper">
-                    <img class="avatar" id="avatarBox" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect fill='%23667eea' width='100' height='100'/%3E%3Ctext x='50' y='55' font-size='40' text-anchor='middle' fill='white'%3E👤%3C/text%3E%3C/svg%3E" alt="Avatar">
-                    <div class="avatar-edit-btn" id="avatarEditBtn" style="display: none;" onclick="uploadAvatar()">
-                        📷
-                    </div>
-                </div>
-                <div class="profile-info">
-                    <div class="username-display" id="usernameDisplay">Cargando...</div>
-                    <div class="handle-display" id="emailDisplay">@usuario</div>
+        @media (min-width: 1024px) {
+            body {
+                max-width: 600px;
+                margin: 0 auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Profile Header -->
+    <div class="profile-header">
+        <div class="avatar-section">
+            <div class="avatar-wrapper">
+                <img class="avatar" id="avatarBox"
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect fill='%23667eea' width='100' height='100'/%3E%3Ctext x='50' y='55' font-size='40' text-anchor='middle' fill='white'%3E👤%3C/text%3E%3C/svg%3E"
+                    alt="Avatar">
+                <div class="avatar-edit-btn" id="avatarEditBtn" style="display: none;" onclick="uploadAvatar()">
+                    📷
                 </div>
             </div>
-            
-            <!-- Bio Section -->
-            <div class="bio-section">
-                <div class="bio-text" id="bioText">Agrega una biografía para que otros sepan más sobre ti...</div>
-                <div class="bio-links" id="bioLinks"></div>
-            </div>
-            
-            <!-- Stats -->
-            <div class="stats-bar">
-                <div class="stat-item" onclick="showFollowers()">
-                    <span class="stat-val" id="followersCount">0</span>
-                    <span class="stat-label">Seguidores</span>
-                </div>
-                <div class="stat-item" onclick="showFollowing()">
-                    <span class="stat-val" id="followingCount">0</span>
-                    <span class="stat-label">Siguiendo</span>
-                </div>
-                <div class="stat-item">
-                    <span class="stat-val" id="postsCount">0</span>
-                    <span class="stat-label">Posts</span>
-                </div>
-            </div>
-
-            <!-- Action Buttons (Perfil propio) -->
-            <div id="ownProfileActions" style="display:none;">
-                <div class="action-buttons">
-                    <button class="btn-secondary" onclick="openEditProfile()">✏️ Editar perfil</button>
-                    <button class="btn-secondary" onclick="showFriendRequests()">
-                        📬 Solicitudes <span id="requestBadge" style="background:#f44336;border-radius:50%;padding:2px 8px;font-size:11px;display:none;margin-left:4px;">0</span>
-                    </button>
-                    <button class="btn-icon" onclick="openSettings()">⚙️</button>
-                </div>
-            </div>
-            
-            <!-- Action Buttons (Perfil de otro usuario) -->
-            <div id="socialActions" style="display:none;">
-                <div class="action-buttons">
-                    <button class="btn-primary" id="btnFollow" onclick="toggleFollow()">Seguir</button>
-                    <button class="btn-secondary" onclick="sendMessage()">💬 Mensaje</button>
-                    <button class="btn-icon">⋮</button>
-                </div>
+            <div class="profile-info">
+                <div class="username-display" id="usernameDisplay">Cargando...</div>
+                <div class="handle-display" id="emailDisplay">@usuario</div>
             </div>
         </div>
 
-        <!-- Gamification Card -->
-        <div class="gamification-card">
-            <div class="reputation-info">
-                <div class="rep-points" id="repPoints">0 RP</div>
-                <div class="rep-level">Nivel: <span id="repLevel">Novato</span></div>
+        <!-- Bio Section -->
+        <div class="bio-section">
+            <div class="bio-text" id="bioText">Agrega una biografía para que otros sepan más sobre ti...</div>
+            <div class="bio-links" id="bioLinks"></div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-bar">
+            <div class="stat-item">
+                <span class="stat-val" id="postsCount">0</span>
+                <span class="stat-label">Posts</span>
             </div>
-            <div class="streak-section">
-                <div class="streak-icon" id="streakIcon">🔥</div>
-                <div class="streak-label"><span id="streakDays">0</span> días</div>
-                <button class="btn-lifesaver" id="btnLifesaver" onclick="useLifesaver()" style="display:none;">
-                    🛡️ Usar Lifesaver (<span id="lifesaverCount">0</span>)
+            <div class="stat-item" onclick="showFollowers()">
+                <span class="stat-val" id="followersCount">0</span>
+                <span class="stat-label">Seguidores</span>
+            </div>
+            <div class="stat-item" onclick="showFollowing()">
+                <span class="stat-val" id="followingCount">0</span>
+                <span class="stat-label">Siguiendo</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-val" id="repPoints">0 RP</span>
+                <span class="stat-label">Reputación</span>
+            </div>
+        </div>
+
+        <!-- Action Buttons (Perfil propio) -->
+        <div id="ownProfileActions" style="display:none;">
+            <div class="action-buttons">
+                <button class="btn-secondary" onclick="openEditProfile()">✏️ Editar perfil</button>
+                <button class="btn-secondary" onclick="showFriendRequests()">
+                    📬 Solicitudes <span id="requestBadge"
+                        style="background:#f44336;border-radius:50%;padding:2px 8px;font-size:11px;display:none;margin-left:4px;">0</span>
                 </button>
+                <button class="btn-icon" onclick="openSettings()">⚙️</button>
+            </div>
+        </div>
+
+        <!-- Action Buttons (Perfil de otro usuario) -->
+        <div id="socialActions" style="display:none;">
+            <div class="action-buttons">
+                <button class="btn-primary" id="btnFollow" onclick="toggleFollow()">Seguir</button>
+                <button class="btn-secondary" onclick="sendMessage()">💬 Mensaje</button>
+                <button class="btn-icon">⋮</button>
             </div>
         </div>
 
@@ -698,28 +808,29 @@
                     <div class="modal-title">Editar perfil</div>
                     <button class="modal-close" onclick="closeEditProfile()">×</button>
                 </div>
-                
+
                 <div class="form-group">
                     <label class="form-label">Nombre de usuario</label>
                     <input type="text" class="form-input" id="editUsername" disabled>
                 </div>
-                
+
                 <div class="form-group">
                     <label class="form-label">Biografía</label>
-                    <textarea class="form-textarea" id="editBio" maxlength="150" oninput="updateCharCounter()"></textarea>
+                    <textarea class="form-textarea" id="editBio" maxlength="150"
+                        oninput="updateCharCounter()"></textarea>
                     <div class="char-counter"><span id="charCount">0</span>/150</div>
                 </div>
-                
+
                 <div class="form-group">
                     <label class="form-label">Enlace</label>
                     <input type="url" class="form-input" id="editWebsite" placeholder="https://...">
                 </div>
-                
+
                 <div class="form-group">
                     <label class="form-label">Ubicación</label>
                     <input type="text" class="form-input" id="editLocation" placeholder="Ciudad, País">
                 </div>
-                
+
                 <div class="action-buttons">
                     <button class="btn-secondary" onclick="closeEditProfile()">Cancelar</button>
                     <button class="btn-primary" onclick="saveProfile()">Guardar</button>
@@ -745,7 +856,7 @@
                     <div class="modal-title">Configuración</div>
                     <button class="modal-close" onclick="closeSettings()">×</button>
                 </div>
-                
+
                 <div class="form-group">
                     <label class="form-label">Privacidad</label>
                     <select class="form-input" id="privacySelect">
@@ -753,7 +864,7 @@
                         <option value="true">Perfil privado</option>
                     </select>
                 </div>
-                
+
                 <div class="form-group">
                     <button class="btn-secondary" style="width: 100%;" onclick="logout()">
                         🚪 Cerrar sesión
@@ -769,19 +880,21 @@
                     <div class="modal-title">Crear historia</div>
                     <button class="modal-close" onclick="closeStoryModal()">×</button>
                 </div>
-                
+
                 <div class="upload-area" onclick="document.getElementById('storyInput').click()">
                     <div class="upload-icon">📸</div>
                     <div>Toca para subir una foto o video</div>
-                    <small style="color: #666; margin-top: 8px; display: block;">Las historias desaparecen en 24 horas</small>
+                    <small style="color: #666; margin-top: 8px; display: block;">Las historias desaparecen en 24
+                        horas</small>
                 </div>
                 <input type="file" id="storyInput" accept="image/*,video/*">
-                
+
                 <div class="form-group">
                     <label class="form-label">Texto (opcional)</label>
-                    <textarea class="form-textarea" id="storyText" placeholder="Agrega un texto a tu historia..."></textarea>
+                    <textarea class="form-textarea" id="storyText"
+                        placeholder="Agrega un texto a tu historia..."></textarea>
                 </div>
-                
+
                 <button class="btn-primary" style="width: 100%;" onclick="publishStory()">Publicar historia</button>
             </div>
         </div>
@@ -793,20 +906,20 @@
         <!-- Bottom Navigation -->
         <div class="bottom-nav">
             <a href="/" class="nav-item">🏠</a>
-            <a href="#" class="nav-item" onclick="createPost(); return false;">➕</a>
             <a href="/profile" class="nav-item active">👤</a>
         </div>
 
         <script>
+            // Global State
             let currentProfileUsername = null;
             let isFollowing = false;
             let currentUser = null;
             let currentTab = 'posts';
-            
+
             async function loadProfile(username = null) {
                 const session = JSON.parse(localStorage.getItem('ek_user'));
                 if (!session) {
-                    window.location.href = '/login-page';
+                    window.location.href = '/login';
                     return;
                 }
 
@@ -816,21 +929,24 @@
 
                 const headers = {};
                 if (session && session.token) headers['Authorization'] = `Bearer ${session.token}`;
-                
+
                 const response = await fetch(`/api/profile/${targetUsername}`, { headers });
                 const user = await response.json();
                 currentUser = user;
+
+                console.log('👤 USER DATA:', user);
+                console.log('Avatar field:', user.avatar_url, user.avatar, user.profile_image);
 
                 if (response.ok) {
                     // Basic info
                     document.getElementById('usernameDisplay').innerText = user.username;
                     document.getElementById('emailDisplay').innerText = '@' + user.username.toLowerCase();
-                    
+
                     // Bio
                     const bioText = user.bio || 'Agrega una biografía para que otros sepan más sobre ti...';
                     document.getElementById('bioText').innerText = bioText;
                     document.getElementById('bioText').style.color = user.bio ? 'white' : '#666';
-                    
+
                     // Links
                     const bioLinks = document.getElementById('bioLinks');
                     bioLinks.innerHTML = '';
@@ -840,65 +956,39 @@
                     if (user.location) {
                         bioLinks.innerHTML += `<div style="color:#888;margin-top:4px;">📍 ${user.location}</div>`;
                     }
-                    
+
                     // Stats
                     document.getElementById('repPoints').innerText = user.reputation + ' RP';
-                    document.getElementById('streakDays').innerText = user.streak.days;
                     document.getElementById('followersCount').innerText = user.followers?.length || 0;
                     document.getElementById('followingCount').innerText = user.following?.length || 0;
 
-                    // Reputation level
-                    const rep = user.reputation;
-                    let level = 'Novato';
-                    if (rep >= 1000) level = 'Legendario';
-                    else if (rep >= 500) level = 'Experto';
-                    else if (rep >= 200) level = 'Avanzado';
-                    else if (rep >= 50) level = 'Intermedio';
-                    document.getElementById('repLevel').innerText = level;
-
-                    // Streak icon color
-                    const streak = user.streak.days;
-                    const streakIcon = document.getElementById('streakIcon');
-                    if (streak > 30) streakIcon.style.color = '#2979ff';
-                    else if (streak > 7) streakIcon.style.color = '#ff9800';
-                    else streakIcon.style.color = '#757575';
+                    // Avatar
+                    if (user.avatar) {
+                        document.getElementById('avatarBox').src = user.avatar;
+                    }
 
                     // Cover photo
-                    if (user.cover_photo) {
-                        const coverImg = document.getElementById('coverImage');
-                        coverImg.src = user.cover_photo;
-                        coverImg.style.display = 'block';
+                    if (user.cover_url) {
+                        document.getElementById('coverImage').src = user.cover_url;
+                        document.getElementById('coverImage').style.display = 'block';
                     }
-                    
-                    // Avatar
-                    const avatarBox = document.getElementById('avatarBox');
-                    avatarBox.src = user.avatar || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect fill='%23667eea' width='100' height='100'/%3E%3Ctext x='50' y='55' font-size='40' text-anchor='middle' fill='white'%3E👤%3C/text%3E%3C/svg%3E";
 
                     // Actions based on profile ownership
                     if (isOwnProfile) {
                         document.getElementById('ownProfileActions').style.display = 'block';
                         document.getElementById('socialActions').style.display = 'none';
                         document.getElementById('avatarEditBtn').style.display = 'flex';
-                        document.getElementById('coverEditBtn').style.display = 'flex';
-                        document.getElementById('highlightsSection').style.display = 'block';
-                        
-                        const lifesavers = user.inventory?.lifesavers || 0;
-                        if (lifesavers > 0) {
-                            document.getElementById('lifesaverCount').innerText = lifesavers;
-                            document.getElementById('btnLifesaver').style.display = 'inline-block';
-                        }
-                        
+
                         loadFriendRequests();
                     } else {
                         document.getElementById('ownProfileActions').style.display = 'none';
                         document.getElementById('socialActions').style.display = 'block';
                         document.getElementById('avatarEditBtn').style.display = 'none';
-                        document.getElementById('coverEditBtn').style.display = 'none';
-                        
+
                         const meResponse = await fetch(`/api/profile/${session.username}`, { headers });
                         const me = await meResponse.json();
                         isFollowing = me.following && me.following.some(id => user._id === id);
-                        
+
                         updateFollowButton();
                     }
 
@@ -916,9 +1006,17 @@
                     const postsRes = await fetch(`/api/profile/${username}/posts`, { headers });
                     if (postsRes.ok) {
                         const posts = await postsRes.json();
+                        console.log('📱 POSTS DATA:', posts);
+                        if (posts.length > 0) {
+                            console.log('First post COMPLETE OBJECT:', posts[0]);
+                            console.log('First post fields:', Object.keys(posts[0]));
+                            console.log('First post.video value:', posts[0].video);
+                            console.log('Type of video:', typeof posts[0].video);
+                        }
+
                         const grid = document.getElementById('postsGrid');
                         document.getElementById('postsCount').innerText = posts.length;
-                        
+
                         if (posts.length === 0) {
                             grid.innerHTML = `
                                 <div class="empty-state" style="grid-column: 1/-1;">
@@ -928,41 +1026,43 @@
                             `;
                             return;
                         }
-                        
+
                         grid.innerHTML = '';
                         posts.forEach(p => {
                             const lockedHtml = p.locked ? (`
                                 <div class="locked-overlay" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;background:rgba(0,0,0,0.6);">
                                     <button class="tap-btn" style="background:#667eea;color:white;border:none;padding:8px 16px;border-radius:20px;cursor:pointer;font-weight:600;" onclick="tapProfilePost('${p.id}', this)">Tap Tap</button>
                                     <div class="reveal-progress" id="progress-${p.id}" style="margin-top:8px;width:80%;background:#333;border-radius:4px;height:4px;">
-                                        <i style="display:block;width:${(p.reveal_progress||0)}%;height:100%;background:#667eea;border-radius:4px;transition:width 0.3s;"></i>
+                                        <i style="display:block;width:${(p.reveal_progress || 0)}%;height:100%;background:#667eea;border-radius:4px;transition:width 0.3s;"></i>
                                     </div>
-                                    <small id="reveal-text-${p.id}" style="color:#aaa;font-size:11px;">${Math.round((p.reveal_progress||0))}%</small>
+                                    <small id="reveal-text-${p.id}" style="color:#aaa;font-size:11px;">${Math.round((p.reveal_progress || 0))}%</small>
                                 </div>
                             `) : '';
-                            
-                            const thumb = p.thumbnail || (p.image_url || '');
+
+                            // Try multiple field names for media (API uses 'video' field)
+                            const mediaUrl = p.video || p.image_url || p.video_url || p.thumbnail || p.media_url || '';
+                            console.log('🎬 Post ID:', p.id, 'mediaUrl:', mediaUrl, 'p.video:', p.video);
                             const likes = p.likes?.length || 0;
                             const comments = p.comments?.length || 0;
-                            
+
                             const overlayStats = !p.locked ? `
                                 <div class="grid-item-overlay">
                                     <span class="grid-stat">❤️ ${likes}</span>
                                     <span class="grid-stat">💬 ${comments}</span>
                                 </div>
                             ` : '';
-                            
+
                             grid.innerHTML += `
-                                <div class="grid-item" style="background:#1a1a1a;">
-                                    <img src="${thumb || 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'300\' height=\'300\'%3E%3Crect fill=\'%231a1a1a\' width=\'300\' height=\'300\'/%3E%3Ctext x=\'150\' y=\'160\' font-size=\'60\' text-anchor=\'middle\' fill=\'%23666\'%3E📷%3C/text%3E%3C/svg%3E'}" alt="Post" style="width:100%;height:100%;object-fit:cover;">
+                                <div class="grid-item" style="background:#1a1a1a;cursor:pointer;" onclick="window.location.href='/?post=${p._id || p.id}'">
+                                    <video src="${mediaUrl}" style="width:100%;height:100%;object-fit:cover;" muted></video>
                                     ${overlayStats}
                                     ${lockedHtml}
                                 </div>
                             `;
                         });
                     }
-                } catch (e) { 
-                    console.warn('No se pudieron cargar posts', e); 
+                } catch (e) {
+                    console.warn('No se pudieron cargar posts', e);
                 }
             }
 
@@ -981,7 +1081,7 @@
                 const session = JSON.parse(localStorage.getItem('ek_user'));
                 const headers = {
                     'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${session.token}`
+                    'Authorization': `Bearer ${session.token} `
                 };
 
                 const method = isFollowing ? 'DELETE' : 'POST';
@@ -996,8 +1096,8 @@
                     updateFollowButton();
                     // Recargar solo los contadores sin recargar toda la página
                     const session = JSON.parse(localStorage.getItem('ek_user'));
-                    const response = await fetch(`/api/profile/${currentProfileUsername}`, {
-                        headers: { 'Authorization': `Bearer ${session.token}` }
+                    const response = await fetch(`/ api / profile / ${currentProfileUsername} `, {
+                        headers: { 'Authorization': `Bearer ${session.token} ` }
                     });
                     const user = await response.json();
                     document.getElementById('followersCount').innerText = user.followers?.length || 0;
@@ -1011,12 +1111,12 @@
 
             async function loadFriendRequests() {
                 const session = JSON.parse(localStorage.getItem('ek_user'));
-                const headers = { 'Authorization': `Bearer ${session.token}` };
-                
+                const headers = { 'Authorization': `Bearer ${session.token} ` };
+
                 try {
                     const res = await fetch('/api/friends/requests', { headers });
                     const requests = await res.json();
-                    
+
                     const badge = document.getElementById('requestBadge');
                     badge.innerText = requests.length;
                     badge.style.display = requests.length > 0 ? 'inline' : 'none';
@@ -1027,31 +1127,31 @@
 
             async function showFriendRequests() {
                 const session = JSON.parse(localStorage.getItem('ek_user'));
-                const headers = { 'Authorization': `Bearer ${session.token}` };
-                
+                const headers = { 'Authorization': `Bearer ${session.token} ` };
+
                 const res = await fetch('/api/friends/requests', { headers });
                 const requests = await res.json();
-                
+
                 const list = document.getElementById('requestsList');
                 if (requests.length === 0) {
                     list.innerHTML = `
-                        <div class="empty-state">
+                                < div class="empty-state" >
                             <div class="empty-icon">📭</div>
                             <div class="empty-text">No hay solicitudes pendientes</div>
-                        </div>
-                    `;
+                        </div >
+                                `;
                 } else {
                     list.innerHTML = requests.map(req => `
-                        <div class="request-item">
+                                < div class="request-item" >
                             <span class="request-username">@${req.username}</span>
                             <div class="request-actions">
                                 <button class="btn-accept" onclick="acceptRequest('${req.username}')">✓</button>
                                 <button class="btn-reject" onclick="rejectRequest('${req.username}')">✗</button>
                             </div>
-                        </div>
-                    `).join('');
+                        </div >
+                                `).join('');
                 }
-                
+
                 document.getElementById('requestsModal').classList.add('open');
             }
 
@@ -1063,15 +1163,15 @@
                 const session = JSON.parse(localStorage.getItem('ek_user'));
                 const headers = {
                     'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${session.token}`
+                    'Authorization': `Bearer ${session.token} `
                 };
-                
+
                 const res = await fetch('/api/friends/accept', {
                     method: 'POST',
                     headers,
                     body: JSON.stringify({ requester_username: username })
                 });
-                
+
                 if (res.ok) {
                     showFriendRequests();
                     loadFriendRequests();
@@ -1082,15 +1182,15 @@
                 const session = JSON.parse(localStorage.getItem('ek_user'));
                 const headers = {
                     'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${session.token}`
+                    'Authorization': `Bearer ${session.token} `
                 };
-                
+
                 const res = await fetch('/api/friends/reject', {
                     method: 'POST',
                     headers,
                     body: JSON.stringify({ requester_username: username })
                 });
-                
+
                 if (res.ok) {
                     showFriendRequests();
                     loadFriendRequests();
@@ -1099,20 +1199,20 @@
 
             async function useLifesaver() {
                 if (!confirm('¿Usar un Lifesaver para proteger tu racha del próximo día perdido?')) return;
-                
+
                 const session = JSON.parse(localStorage.getItem('ek_user'));
-                const headers = { 'Authorization': `Bearer ${session.token}` };
-                
+                const headers = { 'Authorization': `Bearer ${session.token} ` };
+
                 const res = await fetch('/api/streak/use-lifesaver', {
                     method: 'POST',
                     headers
                 });
-                
+
                 if (res.ok) {
                     alert('¡Lifesaver activado! Tu racha está protegida.');
                     const session = JSON.parse(localStorage.getItem('ek_user'));
-                    const response = await fetch(`/api/profile/${session.username}`, {
-                        headers: { 'Authorization': `Bearer ${session.token}` }
+                    const response = await fetch(`/ api / profile / ${session.username} `, {
+                        headers: { 'Authorization': `Bearer ${session.token} ` }
                     });
                     const user = await response.json();
                     const lifesavers = user.inventory?.lifesavers || 0;
@@ -1125,17 +1225,17 @@
                     alert(data.error || 'Error al usar lifesaver');
                 }
             }
-            
+
             async function tapProfilePost(postId, btn) {
                 try {
                     const session = JSON.parse(localStorage.getItem('ek_user') || '{}');
                     const headers = { 'Content-Type': 'application/json' };
-                    if (session && session.token) headers['Authorization'] = `Bearer ${session.token}`;
+                    if (session && session.token) headers['Authorization'] = `Bearer ${session.token} `;
 
                     btn.disabled = true;
                     btn.innerText = 'Tocando...';
 
-                    const res = await fetch(`/api/posts/${postId}/tap`, { method: 'POST', headers });
+                    const res = await fetch(`/ api / posts / ${postId}/tap`, { method: 'POST', headers });
                     const data = await res.json();
                     const percent = Math.round(data.percent || data.reveal_progress || 0);
                     const bar = document.querySelector(`#progress-${postId} > i`);
@@ -1151,52 +1251,52 @@
                     btn.disabled = false;
                 }
             }
-            
+
             // Edit Profile
             function openEditProfile() {
                 if (!currentUser) return;
-                
+
                 document.getElementById('editUsername').value = currentUser.username;
                 document.getElementById('editBio').value = currentUser.bio || '';
                 document.getElementById('editWebsite').value = currentUser.website || '';
                 document.getElementById('editLocation').value = currentUser.location || '';
                 updateCharCounter();
-                
+
                 document.getElementById('editProfileModal').classList.add('open');
             }
-            
+
             function closeEditProfile() {
                 document.getElementById('editProfileModal').classList.remove('open');
             }
-            
+
             function updateCharCounter() {
                 const bio = document.getElementById('editBio').value;
                 document.getElementById('charCount').innerText = bio.length;
             }
-            
+
             async function saveProfile() {
                 const session = JSON.parse(localStorage.getItem('ek_user'));
                 const bio = document.getElementById('editBio').value;
                 const website = document.getElementById('editWebsite').value;
                 const location = document.getElementById('editLocation').value;
-                
+
                 const headers = {
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${session.token}`
                 };
-                
+
                 const res = await fetch('/api/profile/update', {
                     method: 'PUT',
                     headers,
                     body: JSON.stringify({ bio, website, location })
                 });
-                
+
                 if (res.ok) {
                     closeEditProfile();
                     // Actualizar solo los campos editados
                     document.getElementById('bioText').innerText = bio || 'Agrega una biografía para que otros sepan más sobre ti...';
                     document.getElementById('bioText').style.color = bio ? 'white' : '#666';
-                    
+
                     const bioLinks = document.getElementById('bioLinks');
                     bioLinks.innerHTML = '';
                     if (website) {
@@ -1209,7 +1309,7 @@
                     alert('Error al actualizar perfil');
                 }
             }
-            
+
             // Settings
             function openSettings() {
                 if (currentUser && currentUser.private_account) {
@@ -1219,115 +1319,252 @@
                 }
                 document.getElementById('settingsModal').classList.add('open');
             }
-            
+
             function closeSettings() {
                 document.getElementById('settingsModal').classList.remove('open');
             }
-            
+
             // Avatar/Cover Upload
             function uploadAvatar() {
                 document.getElementById('avatarInput').click();
             }
-            
+
             function uploadCover() {
                 document.getElementById('coverInput').click();
             }
-            
+
             document.getElementById('avatarInput').addEventListener('change', async (e) => {
                 const file = e.target.files[0];
                 if (!file) return;
-                
+
                 const formData = new FormData();
                 formData.append('avatar', file);
-                
+
                 const session = JSON.parse(localStorage.getItem('ek_user'));
                 const headers = { 'Authorization': `Bearer ${session.token}` };
-                
+
                 const res = await fetch('/api/profile/avatar', {
                     method: 'POST',
                     headers,
                     body: formData
                 });
-                
+
                 if (res.ok) {
                     alert('Avatar actualizado (función en desarrollo)');
                 } else {
                     alert('Error al subir avatar');
                 }
             });
-            
+
             document.getElementById('coverInput').addEventListener('change', async (e) => {
                 const file = e.target.files[0];
                 if (!file) return;
-                
+
                 const formData = new FormData();
                 formData.append('cover', file);
-                
+
                 const session = JSON.parse(localStorage.getItem('ek_user'));
                 const headers = { 'Authorization': `Bearer ${session.token}` };
-                
+
                 const res = await fetch('/api/profile/cover', {
                     method: 'POST',
                     headers,
                     body: formData
                 });
-                
+
                 if (res.ok) {
                     alert('Portada actualizada (función en desarrollo)');
                 } else {
                     alert('Error al subir portada');
                 }
             });
-            
+
             // Stories
             function createStory() {
                 document.getElementById('storyModal').classList.add('open');
             }
-            
+
             function closeStoryModal() {
                 document.getElementById('storyModal').classList.remove('open');
             }
-            
+
             async function publishStory() {
-                alert('Función de historias en desarrollo');
-                closeStoryModal();
-            }
-            
-            // Tabs
-            function switchTab(tab) {
-                currentTab = tab;
-                document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
-                document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
-                
-                if (tab === 'posts') {
-                    loadPosts(currentProfileUsername);
-                } else {
-                    document.getElementById('postsGrid').innerHTML = `
-                        <div class="empty-state" style="grid-column: 1/-1;">
-                            <div class="empty-icon">🚧</div>
-                            <div class="empty-text">Sección en desarrollo</div>
-                        </div>
-                    `;
+                const fileInput = document.getElementById('storyInput');
+                const text = document.getElementById('storyText').value;
+
+                if (!fileInput.files[0] && !text) {
+                    alert('Agrega una imagen/video o texto para tu historia');
+                    return;
+                }
+
+                const session = JSON.parse(localStorage.getItem('ek_user'));
+                const formData = new FormData();
+
+                if (fileInput.files[0]) {
+                    formData.append('file', fileInput.files[0]);
+                }
+                if (text) {
+                    formData.append('desc', text);
+                }
+
+                try {
+                    const res = await fetch('/api/stories', {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${session.token}`
+                        },
+                        body: formData
+                    });
+
+                    if (res.ok) {
+                        alert('✅ Historia publicada');
+                        closeStoryModal();
+                        fileInput.value = '';
+                        document.getElementById('storyText').value = '';
+                        loadStories(session.username);
+                    } else {
+                        const error = await res.json();
+                        alert('Error: ' + (error.error || 'No se pudo publicar'));
+                    }
+                } catch (e) {
+                    console.error(e);
+                    alert('Error al publicar historia');
                 }
             }
-            
+
+            // Tab Switching with Data Loading
+            function switchTab(tab) {
+                // Update tab UI
+                document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+                document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+
+                // Load appropriate content
+                if (tab === 'posts') {
+                    loadPosts(currentProfileUsername);
+                } else if (tab === 'saved') {
+                    loadSavedPosts();
+                } else if (tab === 'tagged') {
+                    loadTaggedPosts();
+                }
+            }
+
+            // Load Saved Posts
+            async function loadSavedPosts() {
+                const session = JSON.parse(localStorage.getItem('ek_user'));
+                if (!session) return;
+
+                const grid = document.getElementById('postsGrid');
+                grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:#666;">Cargando...</div>';
+
+                try {
+                    const res = await fetch(`/api/profile/${currentProfileUsername}/saved`, {
+                        headers: { 'Authorization': `Bearer ${session.token}` }
+                    });
+
+                    if (res.ok) {
+                        const posts = await res.json();
+
+                        if (posts.length === 0) {
+                            grid.innerHTML = `
+                                <div class="empty-state" style="grid-column:1/-1;text-align:center;padding:60px 20px;">
+                                    <div style="font-size:48px;margin-bottom:16px;">🔖</div>
+                                    <div style="font-size:18px;font-weight:600;margin-bottom:8px;">No hay posts guardados</div>
+                                    <div style="color:#666;font-size:14px;">Los posts que guardes aparecerán aquí</div>
+                                </div>
+                            `;
+                            return;
+                        }
+
+                        grid.innerHTML = posts.map(p => {
+                            const thumb = p.video || p.thumbnail || p.image_url || '';
+                            const likes = p.likes?.length || 0;
+                            const comments = p.comments?.length || 0;
+                            return `
+                                <div class="grid-item" style="background:#1a1a1a;cursor:pointer;" onclick="window.location.href='/?post=${p.id || p._id}'">
+                                    <video src="${p.video || thumb}" style="width:100%;height:100%;object-fit:cover;" muted></video>
+                                    <div class="grid-item-overlay">
+                                        <span class="grid-stat">❤️ ${likes}</span>
+                                        <span class="grid-stat">💬 ${comments}</span>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('');
+                    } else {
+                        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:#f44336;">Error al cargar posts guardados</div>';
+                    }
+                } catch (e) {
+                    console.error(e);
+                    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:#f44336;">Error de conexión</div>';
+                }
+            }
+
+            // Load Tagged Posts
+            async function loadTaggedPosts() {
+                const session = JSON.parse(localStorage.getItem('ek_user'));
+                if (!session) return;
+
+                const grid = document.getElementById('postsGrid');
+                grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:#666;">Cargando...</div>';
+
+                try {
+                    const res = await fetch(`/api/profile/${currentProfileUsername}/tagged`, {
+                        headers: { 'Authorization': `Bearer ${session.token}` }
+                    });
+
+                    if (res.ok) {
+                        const posts = await res.json();
+
+                        if (posts.length === 0) {
+                            grid.innerHTML = `
+                                <div class="empty-state" style="grid-column:1/-1;text-align:center;padding:60px 20px;">
+                                    <div style="font-size:48px;margin-bottom:16px;">🏷️</div>
+                                    <div style="font-size:18px;font-weight:600;margin-bottom:8px;">No hay posts etiquetados</div>
+                                    <div style="color:#666;font-size:14px;">Cuando te etiqueten en posts, aparecerán aquí</div>
+                                </div>
+                            `;
+                            return;
+                        }
+
+                        grid.innerHTML = posts.map(p => {
+                            const thumb = p.video || p.thumbnail || p.image_url || '';
+                            const likes = p.likes?.length || 0;
+                            const comments = p.comments?.length || 0;
+                            return `
+                                <div class="grid-item" style="background:#1a1a1a;cursor:pointer;" onclick="window.location.href='/?post=${p.id || p._id}'">
+                                    <video src="${p.video || thumb}" style="width:100%;height:100%;object-fit:cover;" muted></video>
+                                    <div class="grid-item-overlay">
+                                        <span class="grid-stat">❤️ ${likes}</span>
+                                        <span class="grid-stat">💬 ${comments}</span>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('');
+                    } else {
+                        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:#f44336;">Error al cargar posts etiquetados</div>';
+                    }
+                } catch (e) {
+                    console.error(e);
+                    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:#f44336;">Error de conexión</div>';
+                }
+            }
+
             // Followers/Following
             function showFollowers() {
                 alert('Función en desarrollo: Ver seguidores');
             }
-            
+
             function showFollowing() {
                 alert('Función en desarrollo: Ver siguiendo');
             }
-            
+
             function sendMessage() {
                 alert('Función de mensajería en desarrollo');
             }
-            
+
             function createPost() {
                 window.location.href = '/';
             }
-            
+
             function logout() {
                 if (!confirm('¿Cerrar sesión?')) return;
                 localStorage.removeItem('ek_user');
@@ -1339,5 +1576,6 @@
             const usernameParam = urlParams.get('user');
             loadProfile(usernameParam);
         </script>
-    </body>
-    </html>
+</body>
+
+</html>

@@ -24,7 +24,7 @@ def follow_user():
     if target == g.current_user.get('username'):
         return jsonify({"error": "cannot_follow_self"}), 400
 
-    target_user = users_collection.find_one({"username": target})
+    target_user = users_collection.find_one({"username": {"$regex": f"^{target}$", "$options": "i"}})
     if not target_user:
         return jsonify({"error": "target_not_found"}), 404
 
@@ -59,7 +59,7 @@ def unfollow_user():
     if not target:
         return jsonify({"error": "target_required"}), 400
 
-    target_user = users_collection.find_one({"username": target})
+    target_user = users_collection.find_one({"username": {"$regex": f"^{target}$", "$options": "i"}})
     if not target_user:
         return jsonify({"error": "target_not_found"}), 404
 
@@ -88,10 +88,9 @@ def send_friend_request():
     if target == g.current_user.get('username'):
         return jsonify({"error": "cannot_request_self"}), 400
 
-    target_user = users_collection.find_one({"username": target})
+    target_user = users_collection.find_one({"username": {"$regex": f"^{target}$", "$options": "i"}})
     if not target_user:
         return jsonify({"error": "target_not_found"}), 404
-
     if g.current_user.get('_id') in target_user.get('friend_requests', []):
         return jsonify({"error": "already_requested"}), 400
 
@@ -115,7 +114,7 @@ def accept_friend_request():
     if not requester:
         return jsonify({"error": "requester_required"}), 400
 
-    requester_user = users_collection.find_one({"username": requester})
+    requester_user = users_collection.find_one({"username": {"$regex": f"^{requester}$", "$options": "i"}})
     if not requester_user:
         return jsonify({"error": "requester_not_found"}), 404
 
@@ -147,7 +146,7 @@ def reject_friend_request():
     if not requester:
         return jsonify({"error": "requester_required"}), 400
 
-    requester_user = users_collection.find_one({"username": requester})
+    requester_user = users_collection.find_one({"username": {"$regex": f"^{requester}$", "$options": "i"}})
     if not requester_user:
         return jsonify({"error": "requester_not_found"}), 404
 
@@ -182,77 +181,121 @@ def get_friend_requests():
 @require_auth
 def get_user_profile(username):
     """Get public profile data for any user"""
-    from database import get_posts_collection
-    
-    users_collection = get_users_collection()
-    posts_collection = get_posts_collection()
-    current_user = g.current_user
-    
-    # Find target user
-    target_user = users_collection.find_one({"username": username})
-    if not target_user:
-        return jsonify({"error": "user_not_found"}), 404
-    
-    # Check relationship status
-    is_following = current_user.get('_id') in target_user.get('followers', [])
-    is_friend = current_user.get('_id') in target_user.get('friends', [])
-    has_requested = current_user.get('_id') in target_user.get('friend_requests', [])
-    is_private = target_user.get('is_private', False)
-    is_own_profile = current_user.get('_id') == target_user.get('_id')
-    
-    # Build response
-    profile_data = {
-        "_id": str(target_user.get('_id')),
-        "username": target_user.get('username'),
-        "email": target_user.get('email', ''),
-        "reputation": target_user.get('reputation', 0),
-        "bio": target_user.get('bio', ''),
-        "website": target_user.get('website', ''),
-        "location": target_user.get('location', ''),
-        "avatar": target_user.get('avatar', '/static/default-avatar.png'),
-        "cover_photo": target_user.get('cover_photo', ''),
-        "is_private": is_private,
-        "private_account": is_private,
-        "is_own_profile": is_own_profile,
-        "followers": target_user.get('followers', []),
-        "following": target_user.get('following', []),
-        "friends": target_user.get('friends', []),
-        "streak": target_user.get('streak', {"days": 0, "last_post": None}),
-        "inventory": target_user.get('inventory', {"lifesavers": 0}),
-        "followers_count": len(target_user.get('followers', [])),
-        "following_count": len(target_user.get('following', [])),
-        "friends_count": len(target_user.get('friends', [])),
-        "relationship": {
-            "is_following": is_following,
-            "is_friend": is_friend,
-            "has_requested": has_requested
-        }
-    }
-    
-    # Get user's posts (respecting privacy)
-    if is_own_profile or not is_private or is_friend:
-        # Can view posts
-        posts = list(posts_collection.find(
-            {"user_id": target_user['_id']},
-            {"_id": 1, "video_url": 1, "likes": 1, "created_at": 1, "type": 1, "unlock_at": 1}
-        ).sort("created_at", -1).limit(50))
+    try:
+        from database import get_posts_collection
         
-        profile_data["posts"] = [{
-            "id": str(p['_id']),
-            "video_url": p.get('video_url', ''),
-            "likes": p.get('likes', 0),
-            "created_at": p.get('created_at').isoformat() if p.get('created_at') else None,
-            "type": p.get('type', 'video'),
-            "is_locked": p.get('unlock_at') is not None and p.get('unlock_at') > datetime.now(timezone.utc) if p.get('unlock_at') else False
-        } for p in posts]
-        profile_data["posts_count"] = posts_collection.count_documents({"user_id": target_user['_id']})
-    else:
-        # Private profile, can't view posts
-        profile_data["posts"] = []
-        profile_data["posts_count"] = 0
-        profile_data["private_message"] = "Este perfil es privado. Envía una solicitud de amistad para ver su contenido."
-    
-    return jsonify(profile_data), 200
+        users_collection = get_users_collection()
+        posts_collection = get_posts_collection()
+        current_user = g.current_user
+        
+        # Find target user
+        target_user = users_collection.find_one({"username": {"$regex": f"^{username}$", "$options": "i"}})
+        if not target_user:
+            return jsonify({"error": "user_not_found"}), 404
+        
+        # Safe list getters (handle None values from DB)
+        followers = target_user.get('followers') or []
+        friends = target_user.get('friends') or []
+        friend_requests = target_user.get('friend_requests') or []
+        following = target_user.get('following') or []
+        
+        # Check relationship status
+        is_following = current_user.get('_id') in followers
+        is_friend = current_user.get('_id') in friends
+        has_requested = current_user.get('_id') in friend_requests
+        is_private = target_user.get('is_private', False)
+        is_own_profile = str(current_user.get('_id')) == str(target_user.get('_id'))
+        
+        # Build response
+        # Base data always visible
+        profile_data = {
+            "_id": str(target_user.get('_id')),
+            "username": target_user.get('username'),
+            "reputation": target_user.get('reputation', 0),
+            "avatar": target_user.get('avatar') or '/static/default-avatar.png',
+            "cover_photo": target_user.get('cover_photo') or '',
+            "is_private": is_private,
+            "private_account": is_private,
+            "is_own_profile": is_own_profile,
+            "followers_count": len(followers),
+            "following_count": len(following),
+            "friends_count": len(friends),
+            "relationship": {
+                "is_following": is_following,
+                "is_friend": is_friend,
+                "has_requested": has_requested
+            }
+        }
+        
+        # Get user's posts (respecting privacy)
+        if is_own_profile or not is_private or is_friend:
+            # Full profile data
+            profile_data.update({
+                "email": target_user.get('email', ''),
+                "bio": target_user.get('bio', ''),
+                "website": target_user.get('website', ''),
+                "location": target_user.get('location', ''),
+                "followers": [str(f) for f in followers],
+                "following": [str(f) for f in following],
+                "friends": [str(f) for f in friends],
+                "streak": target_user.get('streak') or {"days": 0, "last_post": None},
+                "inventory": target_user.get('inventory') or {"lifesavers": 0},
+            })
+
+            # Can view posts
+            posts = list(posts_collection.find(
+                {"user_id": target_user['_id']},
+                {"_id": 1, "video_url": 1, "likes": 1, "created_at": 1, "type": 1, "unlock_at": 1}
+            ).sort("created_at", -1).limit(50))
+            
+            now = datetime.now(timezone.utc)
+            posts_list = []
+            for p in posts:
+                is_locked = False
+                unlock_at = p.get('unlock_at')
+                if unlock_at:
+                    # Ensure timezone awareness for comparison
+                    if isinstance(unlock_at, datetime) and unlock_at.tzinfo is None:
+                        unlock_at = unlock_at.replace(tzinfo=timezone.utc)
+                    if isinstance(unlock_at, datetime) and unlock_at > now:
+                        is_locked = True
+                
+                created_at = p.get('created_at')
+                if isinstance(created_at, datetime):
+                    created_at_iso = created_at.isoformat()
+                else:
+                    created_at_iso = str(created_at) if created_at else None
+
+                posts_list.append({
+                    "id": str(p['_id']),
+                    "video_url": p.get('video_url', ''),
+                    "likes": p.get('likes', 0),
+                    "created_at": created_at_iso,
+                    "type": p.get('type', 'video'),
+                    "is_locked": is_locked
+                })
+            profile_data["posts"] = posts_list
+            profile_data["posts_count"] = posts_collection.count_documents({"user_id": target_user['_id']})
+        else:
+            # Private profile, can't view posts
+            profile_data.update({
+                "bio": "Perfil Privado",
+                "website": "",
+                "location": "",
+                "followers": [],
+                "following": [],
+                "friends": [],
+                "streak": {"days": 0},
+                "inventory": {},
+            })
+            profile_data["posts"] = []
+            profile_data["posts_count"] = 0
+            profile_data["private_message"] = "Este perfil es privado. Envía una solicitud de amistad para ver su contenido."
+        
+        return jsonify(profile_data), 200
+    except Exception as e:
+        print(f"Error al obtener el perfil del usuario: {e}")
+        return jsonify({"error": "Error al cargar el perfil", "details": str(e)}), 500
 
 @social_bp.route('/followers/<username>', methods=['GET'])
 @require_auth
@@ -265,13 +308,13 @@ def get_followers(username):
     users_collection = get_users_collection()
     current_user = g.current_user
     
-    target_user = users_collection.find_one({"username": username})
+    target_user = users_collection.find_one({"username": {"$regex": f"^{username}$", "$options": "i"}})
     if not target_user:
         return jsonify({"error": "user_not_found"}), 404
     
-    is_own_profile = current_user.get('_id') == target_user.get('_id')
+    is_own_profile = str(current_user.get('_id')) == str(target_user.get('_id'))
     
-    follower_ids = target_user.get('followers', [])
+    follower_ids = target_user.get('followers', []) or []
     followers_list = []
     
     for follower_id in follower_ids:
@@ -308,14 +351,13 @@ def get_followers(username):
 def get_following(username):
     """Get following list"""
     users_collection = get_users_collection()
-    
-    target_user = users_collection.find_one({"username": username})
+
+    target_user = users_collection.find_one({"username": {"$regex": f"^{username}$", "$options": "i"}})
     if not target_user:
         return jsonify({"error": "user_not_found"}), 404
     
-    following_ids = target_user.get('following', [])
+    following_ids = target_user.get('following', []) or []
     following_list = []
-    
     for following_id in following_ids:
         following_user = users_collection.find_one({"_id": following_id}, {
             "username": 1, "reputation": 1
@@ -388,4 +430,3 @@ def upload_cover():
     
     # TODO: Implement file upload with storage service
     return jsonify({"success": True, "message": "Portada guardada (función en desarrollo)"}), 200
-
