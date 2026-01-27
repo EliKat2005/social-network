@@ -221,52 +221,126 @@
             background: #222;
         }
 
-        /* Stories Highlight (como Instagram) */
+        /* Highlights Section - Instagram Professional Style */
         .stories-highlights {
-            padding: 20px;
-            background: #0a0a0a;
+            padding: 0 16px;
+            /* Instagram standard padding */
+            margin-bottom: 24px;
             overflow-x: auto;
+            overflow-y: hidden;
             white-space: nowrap;
+            display: flex;
+            flex-direction: row;
+            -webkit-overflow-scrolling: touch;
+            /* Smooth scroll iOS */
+            scrollbar-width: none;
+            /* Firefox */
+            border: none;
+            /* Removed ugly border */
+            background: transparent;
+        }
+
+        .stories-highlights::-webkit-scrollbar {
+            display: none;
+            /* Chrome/Safari */
         }
 
         .highlights-scroll {
             display: flex;
-            gap: 15px;
+            flex-direction: row;
+            gap: 16px;
+            /* Precise gap */
         }
 
         .highlight-item {
-            display: inline-block;
-            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
             cursor: pointer;
+            width: 72px;
+            flex-shrink: 0;
+            /* Prevent shrinking */
         }
 
+        /* Outer ring container */
         .highlight-circle {
-            width: 70px;
-            height: 70px;
+            width: 64px;
+            /* Instagram size */
+            height: 64px;
             border-radius: 50%;
-            background: linear-gradient(135deg, #667eea, #764ba2);
             padding: 3px;
-            margin-bottom: 5px;
+            /* Space for border */
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            /* Subtle border for highlights */
+            background: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-sizing: border-box;
+            transition: opacity 0.2s ease;
+            box-shadow: none;
+            /* Remove glow */
+        }
+
+        .highlight-item:active .highlight-circle {
+            opacity: 0.7;
+        }
+
+        /* Avatar Active Story Ring - IDENTICAL TO INSTAGRAM */
+        .profile-avatar-container {
+            position: relative;
+            padding: 3px;
+            border-radius: 50%;
+            margin-right: 0;
+            width: fit-content;
         }
 
         .highlight-inner {
             width: 100%;
             height: 100%;
             border-radius: 50%;
-            background: #1a1a1a;
+            overflow: hidden;
+            /* CRITICAL for circular images */
+            background-color: #262626;
+            border: 2px solid #000;
+            /* Distinct separation */
+            box-sizing: border-box;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 24px;
+        }
+
+        .highlight-inner img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            border-radius: 50%;
+            /* Double assurance */
+        }
+
+        .highlight-inner-new {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #121212;
+            color: #fff;
+            font-size: 28px;
+            font-weight: 300;
         }
 
         .highlight-label {
             font-size: 11px;
-            color: #e0e0e0;
-            max-width: 70px;
+            line-height: 1.2;
+            letter-spacing: 0.01em;
+            color: #f5f5f5;
+            text-align: center;
+            margin-top: 6px;
+            width: 76px;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
+            font-weight: 400;
         }
 
         /* Tabs Navigation */
@@ -702,6 +776,164 @@
                 margin: 0 auto;
             }
         }
+
+        /* Story Viewer Modal (Instagram Style) */
+        .story-viewer-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 9999;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .story-progress-bars {
+            display: flex;
+            gap: 4px;
+            padding: 10px 15px;
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 10000;
+        }
+
+        .story-progress-bar {
+            flex: 1;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .story-progress-fill {
+            height: 100%;
+            background: white;
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+
+        .story-header {
+            position: absolute;
+            top: 50px;
+            left: 0;
+            right: 0;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 10000;
+        }
+
+        .story-header img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid white;
+        }
+
+        .story-header-info {
+            flex: 1;
+            color: white;
+        }
+
+        .story-header-info .username {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .story-header-info .time {
+            font-size: 12px;
+            opacity: 0.7;
+        }
+
+        .story-close-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .story-close-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .story-content-wrapper {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            max-width: 500px;
+            max-height: 90vh;
+            width: 100%;
+        }
+
+        .story-content-wrapper img,
+        .story-content-wrapper video {
+            width: 100%;
+            height: auto;
+            max-height: 90vh;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+
+        .story-nav-area {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 30%;
+            cursor: pointer;
+            z-index: 9999;
+        }
+
+        .story-nav-prev {
+            left: 0;
+        }
+
+        .story-nav-next {
+            right: 0;
+        }
+
+        .story-text-overlay {
+            position: absolute;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            text-align: center;
+            padding: 15px 25px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 20px;
+            max-width: 80%;
+            font-size: 16px;
+        }
+
+        @media (max-width: 768px) {
+            .story-content-wrapper {
+                max-width: 100%;
+                padding: 0 10px;
+            }
+        }
     </style>
 </head>
 
@@ -712,7 +944,7 @@
             <div class="avatar-wrapper">
                 <img class="avatar" id="avatarBox"
                     src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect fill='%23667eea' width='100' height='100'/%3E%3Ctext x='50' y='55' font-size='40' text-anchor='middle' fill='white'%3E👤%3C/text%3E%3C/svg%3E"
-                    alt="Avatar">
+                    alt="Avatar" onclick="viewOwnStories()">
                 <div class="avatar-edit-btn" id="avatarEditBtn" style="display: none;" onclick="uploadAvatar()">
                     📷
                 </div>
@@ -770,266 +1002,292 @@
             </div>
         </div>
 
-        <!-- Stories Highlights -->
+        <!-- Highlights Section (Clean Instagram Style) -->
+        <!-- Active stories are now accessed via the avatar ring -->
+
         <div class="stories-highlights" id="highlightsSection" style="display:none;">
-            <div class="highlights-scroll">
+            <div class="highlights-scroll" id="highlightsScrollContainer">
                 <div class="highlight-item" onclick="createStory()">
                     <div class="highlight-circle">
-                        <div class="highlight-inner">➕</div>
+                        <div class="highlight-inner highlight-inner-new">
+                            <span>+</span>
+                        </div>
                     </div>
                     <div class="highlight-label">Nuevo</div>
                 </div>
-                <div id="highlightsList"></div>
+                <div id="highlightsList" style="display:contents;"></div>
             </div>
         </div>
+    </div>
+    </div>
 
-        <!-- Tabs Navigation -->
-        <div class="tabs-nav">
-            <div class="tab-item active" data-tab="posts" onclick="switchTab('posts')">
-                📱 Posts
-            </div>
-            <div class="tab-item" data-tab="tagged" onclick="switchTab('tagged')">
-                🏷️ Etiquetado
-            </div>
-            <div class="tab-item" data-tab="saved" onclick="switchTab('saved')">
-                🔖 Guardado
-            </div>
+    <!-- Tabs Navigation -->
+    <div class="tabs-nav">
+        <div class="tab-item active" data-tab="posts" onclick="switchTab('posts')">
+            📱 Posts
         </div>
-
-        <!-- Content Area -->
-        <div id="tabContent">
-            <div id="postsGrid" class="content-grid"></div>
+        <div class="tab-item" data-tab="tagged" onclick="switchTab('tagged')">
+            🏷️ Etiquetado
         </div>
+        <div class="tab-item" data-tab="saved" onclick="switchTab('saved')">
+            🔖 Guardado
+        </div>
+    </div>
 
-        <!-- Modal: Editar Perfil -->
-        <div class="modal" id="editProfileModal">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <div class="modal-title">Editar perfil</div>
-                    <button class="modal-close" onclick="closeEditProfile()">×</button>
-                </div>
+    <!-- Content Area -->
+    <div id="tabContent">
+        <div id="postsGrid" class="content-grid"></div>
+    </div>
 
-                <div class="form-group">
-                    <label class="form-label">Nombre de usuario</label>
-                    <input type="text" class="form-input" id="editUsername" disabled>
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label">Biografía</label>
-                    <textarea class="form-textarea" id="editBio" maxlength="150"
-                        oninput="updateCharCounter()"></textarea>
-                    <div class="char-counter"><span id="charCount">0</span>/150</div>
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label">Enlace</label>
-                    <input type="url" class="form-input" id="editWebsite" placeholder="https://...">
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label">Ubicación</label>
-                    <input type="text" class="form-input" id="editLocation" placeholder="Ciudad, País">
-                </div>
-
-                <div class="action-buttons">
-                    <button class="btn-secondary" onclick="closeEditProfile()">Cancelar</button>
-                    <button class="btn-primary" onclick="saveProfile()">Guardar</button>
-                </div>
+    <!-- Modal: Editar Perfil -->
+    <div class="modal" id="editProfileModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Editar perfil</div>
+                <button class="modal-close" onclick="closeEditProfile()">×</button>
             </div>
-        </div>
 
-        <!-- Modal: Solicitudes de Amistad -->
-        <div class="modal" id="requestsModal">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <div class="modal-title">Solicitudes de amistad</div>
-                    <button class="modal-close" onclick="closeRequests()">×</button>
-                </div>
-                <div id="requestsList"></div>
+            <div class="form-group">
+                <label class="form-label">Nombre de usuario</label>
+                <input type="text" class="form-input" id="editUsername" disabled>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Biografía</label>
+                <textarea class="form-textarea" id="editBio" maxlength="150" oninput="updateCharCounter()"></textarea>
+                <div class="char-counter"><span id="charCount">0</span>/150</div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Enlace</label>
+                <input type="url" class="form-input" id="editWebsite" placeholder="https://...">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Ubicación</label>
+                <input type="text" class="form-input" id="editLocation" placeholder="Ciudad, País">
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn-secondary" onclick="closeEditProfile()">Cancelar</button>
+                <button class="btn-primary" onclick="saveProfile()">Guardar</button>
             </div>
         </div>
+    </div>
 
-        <!-- Modal: Ajustes -->
-        <div class="modal" id="settingsModal">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <div class="modal-title">Configuración</div>
-                    <button class="modal-close" onclick="closeSettings()">×</button>
-                </div>
+    <!-- Modal: Solicitudes de Amistad -->
+    <div class="modal" id="requestsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Solicitudes de amistad</div>
+                <button class="modal-close" onclick="closeRequests()">×</button>
+            </div>
+            <div id="requestsList"></div>
+        </div>
+    </div>
 
-                <div class="form-group">
-                    <label class="form-label">Privacidad</label>
-                    <select class="form-input" id="privacySelect">
-                        <option value="false">Perfil público</option>
-                        <option value="true">Perfil privado</option>
-                    </select>
-                </div>
+    <!-- Modal: Ajustes -->
+    <div class="modal" id="settingsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Configuración</div>
+                <button class="modal-close" onclick="closeSettings()">×</button>
+            </div>
 
-                <div class="form-group">
-                    <button class="btn-secondary" style="width: 100%;" onclick="logout()">
-                        🚪 Cerrar sesión
-                    </button>
-                </div>
+            <div class="form-group">
+                <label class="form-label">Privacidad</label>
+                <select class="form-input" id="privacySelect">
+                    <option value="false">Perfil público</option>
+                    <option value="true">Perfil privado</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <button class="btn-secondary" style="width: 100%;" onclick="logout()">
+                    🚪 Cerrar sesión
+                </button>
             </div>
         </div>
+    </div>
 
-        <!-- Modal: Crear Story -->
-        <div class="modal" id="storyModal">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <div class="modal-title">Crear historia</div>
-                    <button class="modal-close" onclick="closeStoryModal()">×</button>
-                </div>
-
-                <div class="upload-area" onclick="document.getElementById('storyInput').click()">
-                    <div class="upload-icon">📸</div>
-                    <div>Toca para subir una foto o video</div>
-                    <small style="color: #666; margin-top: 8px; display: block;">Las historias desaparecen en 24
-                        horas</small>
-                </div>
-                <input type="file" id="storyInput" accept="image/*,video/*">
-
-                <div class="form-group">
-                    <label class="form-label">Texto (opcional)</label>
-                    <textarea class="form-textarea" id="storyText"
-                        placeholder="Agrega un texto a tu historia..."></textarea>
-                </div>
-
-                <button class="btn-primary" style="width: 100%;" onclick="publishStory()">Publicar historia</button>
+    <!-- Modal: Crear Story -->
+    <div class="modal" id="storyModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Crear historia</div>
+                <button class="modal-close" onclick="closeStoryModal()">×</button>
             </div>
+
+            <div class="upload-area" onclick="document.getElementById('storyInput').click()">
+                <div class="upload-icon">📸</div>
+                <div>Toca para subir una foto o video</div>
+                <small style="color: #666; margin-top: 8px; display: block;">Las historias desaparecen en 24
+                    horas</small>
+            </div>
+            <input type="file" id="storyInput" accept="image/*,video/*">
+
+            <div class="form-group">
+                <label class="form-label">Texto (opcional)</label>
+                <textarea class="form-textarea" id="storyText"
+                    placeholder="Agrega un texto a tu historia..."></textarea>
+            </div>
+
+            <button class="btn-primary" style="width: 100%;" onclick="publishStory()">Publicar historia</button>
         </div>
+    </div>
 
-        <!-- Hidden Inputs -->
-        <input type="file" id="avatarInput" accept="image/*" style="display: none;">
-        <input type="file" id="coverInput" accept="image/*" style="display: none;">
-
-        <!-- Bottom Navigation -->
-        <div class="bottom-nav">
-            <a href="/" class="nav-item">🏠</a>
-            <a href="/profile" class="nav-item active">👤</a>
+    <!-- Hidden Inputs -->
+    <input type="file" id="avatarInput" accept="image/*" style="display: none;">
+    <input type="file" id="coverInput" accept="image/*" style="display: none;">
+    <!-- Story Viewer Modal -->
+    <div class="story-viewer-modal" id="storyViewerModal">
+        <div class="story-progress-bars" id="storyProgressBars"></div>
+        <div class="story-header">
+            <img id="storyUserAvatar" src="" alt="Avatar">
+            <div class="story-header-info">
+                <div class="username" id="storyUsername"></div>
+                <div class="time" id="storyTime"></div>
+            </div>
+            <button class="story-close-btn" onclick="closeStoryViewer()">×</button>
         </div>
+        <div class="story-content-wrapper" id="storyContentWrapper"></div>
+        <div class="story-text-overlay" id="storyTextOverlay" style="display:none;"></div>
+        <div class="story-nav-area story-nav-prev" onclick="previousStory()"></div>
+        <div class="story-nav-area story-nav-next" onclick="nextStory()"></div>
+    </div>
 
-        <script>
-            // Global State
-            let currentProfileUsername = null;
-            let isFollowing = false;
-            let currentUser = null;
-            let currentTab = 'posts';
 
-            async function loadProfile(username = null) {
-                const session = JSON.parse(localStorage.getItem('ek_user'));
-                if (!session) {
-                    window.location.href = '/login';
-                    return;
-                }
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+        <a href="/" class="nav-item">🏠</a>
+        <a href="/profile" class="nav-item active">👤</a>
+    </div>
 
-                const targetUsername = username || session.username;
-                currentProfileUsername = targetUsername;
-                const isOwnProfile = targetUsername === session.username;
+    <script>
+        // Global State
+        let currentProfileUsername = null;
+        let isFollowing = false;
+        let currentUser = null;
+        let currentTab = 'posts';
 
-                const headers = {};
-                if (session && session.token) headers['Authorization'] = `Bearer ${session.token}`;
-
-                const response = await fetch(`/api/profile/${targetUsername}`, { headers });
-                const user = await response.json();
-                currentUser = user;
-
-                console.log('👤 USER DATA:', user);
-                console.log('Avatar field:', user.avatar_url, user.avatar, user.profile_image);
-
-                if (response.ok) {
-                    // Basic info
-                    document.getElementById('usernameDisplay').innerText = user.username;
-                    document.getElementById('emailDisplay').innerText = '@' + user.username.toLowerCase();
-
-                    // Bio
-                    const bioText = user.bio || 'Agrega una biografía para que otros sepan más sobre ti...';
-                    document.getElementById('bioText').innerText = bioText;
-                    document.getElementById('bioText').style.color = user.bio ? 'white' : '#666';
-
-                    // Links
-                    const bioLinks = document.getElementById('bioLinks');
-                    bioLinks.innerHTML = '';
-                    if (user.website) {
-                        bioLinks.innerHTML = `<a href="${user.website}" target="_blank" style="color:#667eea;text-decoration:none;">🔗 ${user.website.replace('https://', '').replace('http://', '')}</a>`;
-                    }
-                    if (user.location) {
-                        bioLinks.innerHTML += `<div style="color:#888;margin-top:4px;">📍 ${user.location}</div>`;
-                    }
-
-                    // Stats
-                    document.getElementById('repPoints').innerText = user.reputation + ' RP';
-                    document.getElementById('followersCount').innerText = user.followers?.length || 0;
-                    document.getElementById('followingCount').innerText = user.following?.length || 0;
-
-                    // Avatar
-                    if (user.avatar) {
-                        document.getElementById('avatarBox').src = user.avatar;
-                    }
-
-                    // Cover photo
-                    if (user.cover_url) {
-                        document.getElementById('coverImage').src = user.cover_url;
-                        document.getElementById('coverImage').style.display = 'block';
-                    }
-
-                    // Actions based on profile ownership
-                    if (isOwnProfile) {
-                        document.getElementById('ownProfileActions').style.display = 'block';
-                        document.getElementById('socialActions').style.display = 'none';
-                        document.getElementById('avatarEditBtn').style.display = 'flex';
-
-                        loadFriendRequests();
-                    } else {
-                        document.getElementById('ownProfileActions').style.display = 'none';
-                        document.getElementById('socialActions').style.display = 'block';
-                        document.getElementById('avatarEditBtn').style.display = 'none';
-
-                        const meResponse = await fetch(`/api/profile/${session.username}`, { headers });
-                        const me = await meResponse.json();
-                        isFollowing = me.following && me.following.some(id => user._id === id);
-
-                        updateFollowButton();
-                    }
-
-                    // Load posts
-                    loadPosts(targetUsername);
-                }
+        async function loadProfile(username = null) {
+            const session = JSON.parse(localStorage.getItem('ek_user'));
+            if (!session) {
+                window.location.href = '/login';
+                return;
             }
 
-            async function loadPosts(username) {
-                const session = JSON.parse(localStorage.getItem('ek_user'));
-                const headers = {};
-                if (session?.token) headers['Authorization'] = `Bearer ${session.token}`;
+            const targetUsername = username || session.username;
+            currentProfileUsername = targetUsername;
+            const isOwnProfile = targetUsername === session.username;
 
-                try {
-                    const postsRes = await fetch(`/api/profile/${username}/posts`, { headers });
-                    if (postsRes.ok) {
-                        const posts = await postsRes.json();
-                        console.log('📱 POSTS DATA:', posts);
-                        if (posts.length > 0) {
-                            console.log('First post COMPLETE OBJECT:', posts[0]);
-                            console.log('First post fields:', Object.keys(posts[0]));
-                            console.log('First post.video value:', posts[0].video);
-                            console.log('Type of video:', typeof posts[0].video);
-                        }
+            const headers = {};
+            if (session && session.token) headers['Authorization'] = `Bearer ${session.token}`;
 
-                        const grid = document.getElementById('postsGrid');
-                        document.getElementById('postsCount').innerText = posts.length;
+            const response = await fetch(`/api/profile/${targetUsername}`, { headers });
+            const user = await response.json();
+            currentUser = user;
 
-                        if (posts.length === 0) {
-                            grid.innerHTML = `
+            console.log('👤 USER DATA:', user);
+            console.log('Avatar field:', user.avatar_url, user.avatar, user.profile_image);
+
+            if (response.ok) {
+                // Basic info
+                document.getElementById('usernameDisplay').innerText = user.username;
+                document.getElementById('emailDisplay').innerText = '@' + user.username.toLowerCase();
+
+                // Bio
+                const bioText = user.bio || 'Agrega una biografía para que otros sepan más sobre ti...';
+                document.getElementById('bioText').innerText = bioText;
+                document.getElementById('bioText').style.color = user.bio ? 'white' : '#666';
+
+                // Links
+                const bioLinks = document.getElementById('bioLinks');
+                bioLinks.innerHTML = '';
+                if (user.website) {
+                    bioLinks.innerHTML = `<a href="${user.website}" target="_blank" style="color:#667eea;text-decoration:none;">🔗 ${user.website.replace('https://', '').replace('http://', '')}</a>`;
+                }
+                if (user.location) {
+                    bioLinks.innerHTML += `<div style="color:#888;margin-top:4px;">📍 ${user.location}</div>`;
+                }
+
+                // Stats
+                document.getElementById('repPoints').innerText = user.reputation + ' RP';
+                document.getElementById('followersCount').innerText = user.followers?.length || 0;
+                document.getElementById('followingCount').innerText = user.following?.length || 0;
+
+                // Avatar
+                if (user.avatar) {
+                    document.getElementById('avatarBox').src = user.avatar;
+                }
+
+                // Cover photo
+                if (user.cover_url) {
+                    document.getElementById('coverImage').src = user.cover_url;
+                    document.getElementById('coverImage').style.display = 'block';
+                }
+
+                // Actions based on profile ownership
+                if (isOwnProfile) {
+                    document.getElementById('ownProfileActions').style.display = 'block';
+                    document.getElementById('socialActions').style.display = 'none';
+                    document.getElementById('avatarEditBtn').style.display = 'flex';
+
+                    loadFriendRequests();
+                } else {
+                    document.getElementById('ownProfileActions').style.display = 'none';
+                    document.getElementById('socialActions').style.display = 'block';
+                    document.getElementById('avatarEditBtn').style.display = 'none';
+
+                    const meResponse = await fetch(`/api/profile/${session.username}`, { headers });
+                    const me = await meResponse.json();
+                    isFollowing = me.following && me.following.some(id => user._id === id);
+
+                    updateFollowButton();
+                }
+
+                // Load stories and highlights
+                loadStories(targetUsername);
+                loadHighlights(targetUsername);
+
+                // Load posts
+                loadPosts(targetUsername);
+            }
+        }
+
+        async function loadPosts(username) {
+            const session = JSON.parse(localStorage.getItem('ek_user'));
+            const headers = {};
+            if (session?.token) headers['Authorization'] = `Bearer ${session.token}`;
+
+            try {
+                const postsRes = await fetch(`/api/profile/${username}/posts`, { headers });
+                if (postsRes.ok) {
+                    const posts = await postsRes.json();
+                    console.log('📱 POSTS DATA:', posts);
+                    if (posts.length > 0) {
+                        console.log('First post COMPLETE OBJECT:', posts[0]);
+                        console.log('First post fields:', Object.keys(posts[0]));
+                        console.log('First post.video value:', posts[0].video);
+                        console.log('Type of video:', typeof posts[0].video);
+                    }
+
+                    const grid = document.getElementById('postsGrid');
+                    document.getElementById('postsCount').innerText = posts.length;
+
+                    if (posts.length === 0) {
+                        grid.innerHTML = `
                                 <div class="empty-state" style="grid-column: 1/-1;">
                                     <div class="empty-icon">📱</div>
                                     <div class="empty-text">No hay publicaciones aún</div>
                                 </div>
                             `;
-                            return;
-                        }
+                        return;
+                    }
 
-                        grid.innerHTML = '';
-                        posts.forEach(p => {
-                            const lockedHtml = p.locked ? (`
+                    grid.innerHTML = '';
+                    posts.forEach(p => {
+                        const lockedHtml = p.locked ? (`
                                 <div class="locked-overlay" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;background:rgba(0,0,0,0.6);">
                                     <button class="tap-btn" style="background:#667eea;color:white;border:none;padding:8px 16px;border-radius:20px;cursor:pointer;font-weight:600;" onclick="tapProfilePost('${p.id}', this)">Tap Tap</button>
                                     <div class="reveal-progress" id="progress-${p.id}" style="margin-top:8px;width:80%;background:#333;border-radius:4px;height:4px;">
@@ -1039,109 +1297,109 @@
                                 </div>
                             `) : '';
 
-                            // Try multiple field names for media (API uses 'video' field)
-                            const mediaUrl = p.video || p.image_url || p.video_url || p.thumbnail || p.media_url || '';
-                            console.log('🎬 Post ID:', p.id, 'mediaUrl:', mediaUrl, 'p.video:', p.video);
-                            const likes = p.likes?.length || 0;
-                            const comments = p.comments?.length || 0;
+                        // Try multiple field names for media (API uses 'video' field)
+                        const mediaUrl = p.video || p.image_url || p.video_url || p.thumbnail || p.media_url || '';
+                        console.log('🎬 Post ID:', p.id, 'mediaUrl:', mediaUrl, 'p.video:', p.video);
+                        const likes = p.likes?.length || 0;
+                        const comments = p.comments?.length || 0;
 
-                            const overlayStats = !p.locked ? `
+                        const overlayStats = !p.locked ? `
                                 <div class="grid-item-overlay">
                                     <span class="grid-stat">❤️ ${likes}</span>
                                     <span class="grid-stat">💬 ${comments}</span>
                                 </div>
                             ` : '';
 
-                            grid.innerHTML += `
+                        grid.innerHTML += `
                                 <div class="grid-item" style="background:#1a1a1a;cursor:pointer;" onclick="window.location.href='/?post=${p._id || p.id}'">
                                     <video src="${mediaUrl}" style="width:100%;height:100%;object-fit:cover;" muted></video>
                                     ${overlayStats}
                                     ${lockedHtml}
                                 </div>
                             `;
-                        });
-                    }
-                } catch (e) {
-                    console.warn('No se pudieron cargar posts', e);
-                }
-            }
-
-            function updateFollowButton() {
-                const btn = document.getElementById('btnFollow');
-                if (isFollowing) {
-                    btn.innerText = 'Siguiendo';
-                    btn.className = 'btn-secondary';
-                } else {
-                    btn.innerText = 'Seguir';
-                    btn.className = 'btn-primary';
-                }
-            }
-
-            async function toggleFollow() {
-                const session = JSON.parse(localStorage.getItem('ek_user'));
-                const headers = {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${session.token} `
-                };
-
-                const method = isFollowing ? 'DELETE' : 'POST';
-                const res = await fetch('/api/follow', {
-                    method,
-                    headers,
-                    body: JSON.stringify({ target_username: currentProfileUsername })
-                });
-
-                if (res.ok) {
-                    isFollowing = !isFollowing;
-                    updateFollowButton();
-                    // Recargar solo los contadores sin recargar toda la página
-                    const session = JSON.parse(localStorage.getItem('ek_user'));
-                    const response = await fetch(`/ api / profile / ${currentProfileUsername} `, {
-                        headers: { 'Authorization': `Bearer ${session.token} ` }
                     });
-                    const user = await response.json();
-                    document.getElementById('followersCount').innerText = user.followers?.length || 0;
-                } else {
-                    const data = await res.json();
-                    if (data.message && data.message.includes('request')) {
-                        alert('Solicitud enviada (perfil privado)');
-                    }
+                }
+            } catch (e) {
+                console.warn('No se pudieron cargar posts', e);
+            }
+        }
+
+        function updateFollowButton() {
+            const btn = document.getElementById('btnFollow');
+            if (isFollowing) {
+                btn.innerText = 'Siguiendo';
+                btn.className = 'btn-secondary';
+            } else {
+                btn.innerText = 'Seguir';
+                btn.className = 'btn-primary';
+            }
+        }
+
+        async function toggleFollow() {
+            const session = JSON.parse(localStorage.getItem('ek_user'));
+            const headers = {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${session.token} `
+            };
+
+            const method = isFollowing ? 'DELETE' : 'POST';
+            const res = await fetch('/api/follow', {
+                method,
+                headers,
+                body: JSON.stringify({ target_username: currentProfileUsername })
+            });
+
+            if (res.ok) {
+                isFollowing = !isFollowing;
+                updateFollowButton();
+                // Recargar solo los contadores sin recargar toda la página
+                const session = JSON.parse(localStorage.getItem('ek_user'));
+                const response = await fetch(`/ api / profile / ${currentProfileUsername} `, {
+                    headers: { 'Authorization': `Bearer ${session.token} ` }
+                });
+                const user = await response.json();
+                document.getElementById('followersCount').innerText = user.followers?.length || 0;
+            } else {
+                const data = await res.json();
+                if (data.message && data.message.includes('request')) {
+                    alert('Solicitud enviada (perfil privado)');
                 }
             }
+        }
 
-            async function loadFriendRequests() {
-                const session = JSON.parse(localStorage.getItem('ek_user'));
-                const headers = { 'Authorization': `Bearer ${session.token} ` };
+        async function loadFriendRequests() {
+            const session = JSON.parse(localStorage.getItem('ek_user'));
+            const headers = { 'Authorization': `Bearer ${session.token} ` };
 
-                try {
-                    const res = await fetch('/api/friends/requests', { headers });
-                    const requests = await res.json();
-
-                    const badge = document.getElementById('requestBadge');
-                    badge.innerText = requests.length;
-                    badge.style.display = requests.length > 0 ? 'inline' : 'none';
-                } catch (e) {
-                    console.error('Error loading requests', e);
-                }
-            }
-
-            async function showFriendRequests() {
-                const session = JSON.parse(localStorage.getItem('ek_user'));
-                const headers = { 'Authorization': `Bearer ${session.token} ` };
-
+            try {
                 const res = await fetch('/api/friends/requests', { headers });
                 const requests = await res.json();
 
-                const list = document.getElementById('requestsList');
-                if (requests.length === 0) {
-                    list.innerHTML = `
+                const badge = document.getElementById('requestBadge');
+                badge.innerText = requests.length;
+                badge.style.display = requests.length > 0 ? 'inline' : 'none';
+            } catch (e) {
+                console.error('Error loading requests', e);
+            }
+        }
+
+        async function showFriendRequests() {
+            const session = JSON.parse(localStorage.getItem('ek_user'));
+            const headers = { 'Authorization': `Bearer ${session.token} ` };
+
+            const res = await fetch('/api/friends/requests', { headers });
+            const requests = await res.json();
+
+            const list = document.getElementById('requestsList');
+            if (requests.length === 0) {
+                list.innerHTML = `
                                 < div class="empty-state" >
                             <div class="empty-icon">📭</div>
                             <div class="empty-text">No hay solicitudes pendientes</div>
                         </div >
                                 `;
-                } else {
-                    list.innerHTML = requests.map(req => `
+            } else {
+                list.innerHTML = requests.map(req => `
                                 < div class="request-item" >
                             <span class="request-username">@${req.username}</span>
                             <div class="request-actions">
@@ -1150,336 +1408,345 @@
                             </div>
                         </div >
                                 `).join('');
-                }
-
-                document.getElementById('requestsModal').classList.add('open');
             }
 
-            function closeRequests() {
-                document.getElementById('requestsModal').classList.remove('open');
-            }
+            document.getElementById('requestsModal').classList.add('open');
+        }
 
-            async function acceptRequest(username) {
+        function closeRequests() {
+            document.getElementById('requestsModal').classList.remove('open');
+        }
+
+        async function acceptRequest(username) {
+            const session = JSON.parse(localStorage.getItem('ek_user'));
+            const headers = {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${session.token} `
+            };
+
+            const res = await fetch('/api/friends/accept', {
+                method: 'POST',
+                headers,
+                body: JSON.stringify({ requester_username: username })
+            });
+
+            if (res.ok) {
+                showFriendRequests();
+                loadFriendRequests();
+            }
+        }
+
+        async function rejectRequest(username) {
+            const session = JSON.parse(localStorage.getItem('ek_user'));
+            const headers = {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${session.token} `
+            };
+
+            const res = await fetch('/api/friends/reject', {
+                method: 'POST',
+                headers,
+                body: JSON.stringify({ requester_username: username })
+            });
+
+            if (res.ok) {
+                showFriendRequests();
+                loadFriendRequests();
+            }
+        }
+
+        async function useLifesaver() {
+            if (!confirm('¿Usar un Lifesaver para proteger tu racha del próximo día perdido?')) return;
+
+            const session = JSON.parse(localStorage.getItem('ek_user'));
+            const headers = { 'Authorization': `Bearer ${session.token} ` };
+
+            const res = await fetch('/api/streak/use-lifesaver', {
+                method: 'POST',
+                headers
+            });
+
+            if (res.ok) {
+                alert('¡Lifesaver activado! Tu racha está protegida.');
                 const session = JSON.parse(localStorage.getItem('ek_user'));
-                const headers = {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${session.token} `
-                };
-
-                const res = await fetch('/api/friends/accept', {
-                    method: 'POST',
-                    headers,
-                    body: JSON.stringify({ requester_username: username })
+                const response = await fetch(`/ api / profile / ${session.username} `, {
+                    headers: { 'Authorization': `Bearer ${session.token} ` }
                 });
-
-                if (res.ok) {
-                    showFriendRequests();
-                    loadFriendRequests();
+                const user = await response.json();
+                const lifesavers = user.inventory?.lifesavers || 0;
+                document.getElementById('lifesaverCount').innerText = lifesavers;
+                if (lifesavers === 0) {
+                    document.getElementById('btnLifesaver').style.display = 'none';
                 }
+            } else {
+                const data = await res.json();
+                alert(data.error || 'Error al usar lifesaver');
             }
+        }
 
-            async function rejectRequest(username) {
-                const session = JSON.parse(localStorage.getItem('ek_user'));
-                const headers = {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${session.token} `
-                };
+        async function tapProfilePost(postId, btn) {
+            try {
+                const session = JSON.parse(localStorage.getItem('ek_user') || '{}');
+                const headers = { 'Content-Type': 'application/json' };
+                if (session && session.token) headers['Authorization'] = `Bearer ${session.token} `;
 
-                const res = await fetch('/api/friends/reject', {
-                    method: 'POST',
-                    headers,
-                    body: JSON.stringify({ requester_username: username })
-                });
+                btn.disabled = true;
+                btn.innerText = 'Tocando...';
 
-                if (res.ok) {
-                    showFriendRequests();
-                    loadFriendRequests();
+                const res = await fetch(`/ api / posts / ${postId}/tap`, { method: 'POST', headers });
+                const data = await res.json();
+                const percent = Math.round(data.percent || data.reveal_progress || 0);
+                const bar = document.querySelector(`#progress-${postId} > i`);
+                const txt = document.getElementById(`reveal-text-${postId}`);
+                if (bar) bar.style.width = percent + '%';
+                if (txt) txt.innerText = percent + '%';
+
+                btn.innerText = 'Tap Tap';
+                btn.disabled = false;
+            } catch (e) {
+                console.error('Tap error', e);
+                btn.innerText = 'Tap Tap';
+                btn.disabled = false;
+            }
+        }
+
+        // Edit Profile
+        function openEditProfile() {
+            if (!currentUser) return;
+
+            document.getElementById('editUsername').value = currentUser.username;
+            document.getElementById('editBio').value = currentUser.bio || '';
+            document.getElementById('editWebsite').value = currentUser.website || '';
+            document.getElementById('editLocation').value = currentUser.location || '';
+            updateCharCounter();
+
+            document.getElementById('editProfileModal').classList.add('open');
+        }
+
+        function closeEditProfile() {
+            document.getElementById('editProfileModal').classList.remove('open');
+        }
+
+        function updateCharCounter() {
+            const bio = document.getElementById('editBio').value;
+            document.getElementById('charCount').innerText = bio.length;
+        }
+
+        async function saveProfile() {
+            const session = JSON.parse(localStorage.getItem('ek_user'));
+            const bio = document.getElementById('editBio').value;
+            const website = document.getElementById('editWebsite').value;
+            const location = document.getElementById('editLocation').value;
+
+            const headers = {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${session.token}`
+            };
+
+            const res = await fetch('/api/profile/update', {
+                method: 'PUT',
+                headers,
+                body: JSON.stringify({ bio, website, location })
+            });
+
+            if (res.ok) {
+                closeEditProfile();
+                // Actualizar solo los campos editados
+                document.getElementById('bioText').innerText = bio || 'Agrega una biografía para que otros sepan más sobre ti...';
+                document.getElementById('bioText').style.color = bio ? 'white' : '#666';
+
+                const bioLinks = document.getElementById('bioLinks');
+                bioLinks.innerHTML = '';
+                if (website) {
+                    bioLinks.innerHTML = `<a href="${website}" target="_blank" style="color:#667eea;text-decoration:none;">🔗 ${website.replace('https://', '').replace('http://', '')}</a>`;
                 }
+                if (location) {
+                    bioLinks.innerHTML += `<div style="color:#888;margin-top:4px;">📍 ${location}</div>`;
+                }
+            } else {
+                alert('Error al actualizar perfil');
             }
+        }
 
-            async function useLifesaver() {
-                if (!confirm('¿Usar un Lifesaver para proteger tu racha del próximo día perdido?')) return;
+        // Settings
+        function openSettings() {
+            if (currentUser && currentUser.private_account) {
+                document.getElementById('privacySelect').value = 'true';
+            } else {
+                document.getElementById('privacySelect').value = 'false';
+            }
+            document.getElementById('settingsModal').classList.add('open');
+        }
 
-                const session = JSON.parse(localStorage.getItem('ek_user'));
-                const headers = { 'Authorization': `Bearer ${session.token} ` };
+        function closeSettings() {
+            document.getElementById('settingsModal').classList.remove('open');
+        }
 
-                const res = await fetch('/api/streak/use-lifesaver', {
-                    method: 'POST',
-                    headers
-                });
+        // Avatar/Cover Upload
+        function uploadAvatar() {
+            document.getElementById('avatarInput').click();
+        }
 
-                if (res.ok) {
-                    alert('¡Lifesaver activado! Tu racha está protegida.');
-                    const session = JSON.parse(localStorage.getItem('ek_user'));
-                    const response = await fetch(`/ api / profile / ${session.username} `, {
-                        headers: { 'Authorization': `Bearer ${session.token} ` }
-                    });
-                    const user = await response.json();
-                    const lifesavers = user.inventory?.lifesavers || 0;
-                    document.getElementById('lifesaverCount').innerText = lifesavers;
-                    if (lifesavers === 0) {
-                        document.getElementById('btnLifesaver').style.display = 'none';
-                    }
+        function uploadCover() {
+            document.getElementById('coverInput').click();
+        }
+
+        document.getElementById('avatarInput').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append('avatar', file);
+
+            const session = JSON.parse(localStorage.getItem('ek_user'));
+            const headers = { 'Authorization': `Bearer ${session.token}` };
+
+            const res = await fetch('/api/profile/avatar', {
+                method: 'POST',
+                headers,
+                body: formData
+            });
+
+            if (res.ok) {
+                const data = await res.json();
+                // Update avatar immediately
+                if (data.avatar_url) {
+                    document.getElementById('avatarBox').src = data.avatar_url;
+                    alert('✅ Avatar actualizado');
                 } else {
-                    const data = await res.json();
-                    alert(data.error || 'Error al usar lifesaver');
+                    // Reload profile to get new avatar
+                    loadProfile(session.username);
+                    alert('✅ Avatar actualizado');
                 }
+            } else {
+                alert('Error al actualizar avatar');
+            }
+        });
+
+        document.getElementById('coverInput').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append('cover', file);
+
+            const session = JSON.parse(localStorage.getItem('ek_user'));
+            const headers = { 'Authorization': `Bearer ${session.token}` };
+
+            const res = await fetch('/api/profile/cover', {
+                method: 'POST',
+                headers,
+                body: formData
+            });
+
+            if (res.ok) {
+                alert('Portada actualizada (función en desarrollo)');
+            } else {
+                alert('Error al subir portada');
+            }
+        });
+
+        // Stories
+        function createStory() {
+            document.getElementById('storyModal').classList.add('open');
+        }
+
+        function closeStoryModal() {
+            document.getElementById('storyModal').classList.remove('open');
+        }
+
+        async function publishStory() {
+            const fileInput = document.getElementById('storyInput');
+            const text = document.getElementById('storyText').value;
+
+            if (!fileInput.files[0] && !text) {
+                alert('Agrega una imagen/video o texto para tu historia');
+                return;
             }
 
-            async function tapProfilePost(postId, btn) {
-                try {
-                    const session = JSON.parse(localStorage.getItem('ek_user') || '{}');
-                    const headers = { 'Content-Type': 'application/json' };
-                    if (session && session.token) headers['Authorization'] = `Bearer ${session.token} `;
+            const session = JSON.parse(localStorage.getItem('ek_user'));
+            const formData = new FormData();
 
-                    btn.disabled = true;
-                    btn.innerText = 'Tocando...';
-
-                    const res = await fetch(`/ api / posts / ${postId}/tap`, { method: 'POST', headers });
-                    const data = await res.json();
-                    const percent = Math.round(data.percent || data.reveal_progress || 0);
-                    const bar = document.querySelector(`#progress-${postId} > i`);
-                    const txt = document.getElementById(`reveal-text-${postId}`);
-                    if (bar) bar.style.width = percent + '%';
-                    if (txt) txt.innerText = percent + '%';
-
-                    btn.innerText = 'Tap Tap';
-                    btn.disabled = false;
-                } catch (e) {
-                    console.error('Tap error', e);
-                    btn.innerText = 'Tap Tap';
-                    btn.disabled = false;
-                }
+            if (fileInput.files[0]) {
+                formData.append('file', fileInput.files[0]);
+            }
+            if (text) {
+                formData.append('desc', text);
             }
 
-            // Edit Profile
-            function openEditProfile() {
-                if (!currentUser) return;
-
-                document.getElementById('editUsername').value = currentUser.username;
-                document.getElementById('editBio').value = currentUser.bio || '';
-                document.getElementById('editWebsite').value = currentUser.website || '';
-                document.getElementById('editLocation').value = currentUser.location || '';
-                updateCharCounter();
-
-                document.getElementById('editProfileModal').classList.add('open');
-            }
-
-            function closeEditProfile() {
-                document.getElementById('editProfileModal').classList.remove('open');
-            }
-
-            function updateCharCounter() {
-                const bio = document.getElementById('editBio').value;
-                document.getElementById('charCount').innerText = bio.length;
-            }
-
-            async function saveProfile() {
-                const session = JSON.parse(localStorage.getItem('ek_user'));
-                const bio = document.getElementById('editBio').value;
-                const website = document.getElementById('editWebsite').value;
-                const location = document.getElementById('editLocation').value;
-
-                const headers = {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${session.token}`
-                };
-
-                const res = await fetch('/api/profile/update', {
-                    method: 'PUT',
-                    headers,
-                    body: JSON.stringify({ bio, website, location })
-                });
-
-                if (res.ok) {
-                    closeEditProfile();
-                    // Actualizar solo los campos editados
-                    document.getElementById('bioText').innerText = bio || 'Agrega una biografía para que otros sepan más sobre ti...';
-                    document.getElementById('bioText').style.color = bio ? 'white' : '#666';
-
-                    const bioLinks = document.getElementById('bioLinks');
-                    bioLinks.innerHTML = '';
-                    if (website) {
-                        bioLinks.innerHTML = `<a href="${website}" target="_blank" style="color:#667eea;text-decoration:none;">🔗 ${website.replace('https://', '').replace('http://', '')}</a>`;
-                    }
-                    if (location) {
-                        bioLinks.innerHTML += `<div style="color:#888;margin-top:4px;">📍 ${location}</div>`;
-                    }
-                } else {
-                    alert('Error al actualizar perfil');
-                }
-            }
-
-            // Settings
-            function openSettings() {
-                if (currentUser && currentUser.private_account) {
-                    document.getElementById('privacySelect').value = 'true';
-                } else {
-                    document.getElementById('privacySelect').value = 'false';
-                }
-                document.getElementById('settingsModal').classList.add('open');
-            }
-
-            function closeSettings() {
-                document.getElementById('settingsModal').classList.remove('open');
-            }
-
-            // Avatar/Cover Upload
-            function uploadAvatar() {
-                document.getElementById('avatarInput').click();
-            }
-
-            function uploadCover() {
-                document.getElementById('coverInput').click();
-            }
-
-            document.getElementById('avatarInput').addEventListener('change', async (e) => {
-                const file = e.target.files[0];
-                if (!file) return;
-
-                const formData = new FormData();
-                formData.append('avatar', file);
-
-                const session = JSON.parse(localStorage.getItem('ek_user'));
-                const headers = { 'Authorization': `Bearer ${session.token}` };
-
-                const res = await fetch('/api/profile/avatar', {
+            try {
+                const res = await fetch('/api/stories', {
                     method: 'POST',
-                    headers,
+                    headers: {
+                        'Authorization': `Bearer ${session.token}`
+                    },
                     body: formData
                 });
 
                 if (res.ok) {
-                    alert('Avatar actualizado (función en desarrollo)');
+                    alert('✅ Historia publicada');
+                    closeStoryModal();
+                    fileInput.value = '';
+                    document.getElementById('storyText').value = '';
+                    loadStories(session.username);
                 } else {
-                    alert('Error al subir avatar');
+                    const error = await res.json();
+                    alert('Error: ' + (error.error || 'No se pudo publicar'));
                 }
-            });
+            } catch (e) {
+                console.error(e);
+                alert('Error al publicar historia');
+            }
+        }
 
-            document.getElementById('coverInput').addEventListener('change', async (e) => {
-                const file = e.target.files[0];
-                if (!file) return;
+        // Tab Switching with Data Loading
+        function switchTab(tab) {
+            // Update tab UI
+            document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+            document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
 
-                const formData = new FormData();
-                formData.append('cover', file);
+            // Load appropriate content
+            if (tab === 'posts') {
+                loadPosts(currentProfileUsername);
+            } else if (tab === 'saved') {
+                loadSavedPosts();
+            } else if (tab === 'tagged') {
+                loadTaggedPosts();
+            }
+        }
 
-                const session = JSON.parse(localStorage.getItem('ek_user'));
-                const headers = { 'Authorization': `Bearer ${session.token}` };
+        // Load Saved Posts
+        async function loadSavedPosts() {
+            const session = JSON.parse(localStorage.getItem('ek_user'));
+            if (!session) return;
 
-                const res = await fetch('/api/profile/cover', {
-                    method: 'POST',
-                    headers,
-                    body: formData
+            const grid = document.getElementById('postsGrid');
+            grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:#666;">Cargando...</div>';
+
+            try {
+                const res = await fetch(`/api/profile/${currentProfileUsername}/saved`, {
+                    headers: { 'Authorization': `Bearer ${session.token}` }
                 });
 
                 if (res.ok) {
-                    alert('Portada actualizada (función en desarrollo)');
-                } else {
-                    alert('Error al subir portada');
-                }
-            });
+                    const posts = await res.json();
 
-            // Stories
-            function createStory() {
-                document.getElementById('storyModal').classList.add('open');
-            }
-
-            function closeStoryModal() {
-                document.getElementById('storyModal').classList.remove('open');
-            }
-
-            async function publishStory() {
-                const fileInput = document.getElementById('storyInput');
-                const text = document.getElementById('storyText').value;
-
-                if (!fileInput.files[0] && !text) {
-                    alert('Agrega una imagen/video o texto para tu historia');
-                    return;
-                }
-
-                const session = JSON.parse(localStorage.getItem('ek_user'));
-                const formData = new FormData();
-
-                if (fileInput.files[0]) {
-                    formData.append('file', fileInput.files[0]);
-                }
-                if (text) {
-                    formData.append('desc', text);
-                }
-
-                try {
-                    const res = await fetch('/api/stories', {
-                        method: 'POST',
-                        headers: {
-                            'Authorization': `Bearer ${session.token}`
-                        },
-                        body: formData
-                    });
-
-                    if (res.ok) {
-                        alert('✅ Historia publicada');
-                        closeStoryModal();
-                        fileInput.value = '';
-                        document.getElementById('storyText').value = '';
-                        loadStories(session.username);
-                    } else {
-                        const error = await res.json();
-                        alert('Error: ' + (error.error || 'No se pudo publicar'));
-                    }
-                } catch (e) {
-                    console.error(e);
-                    alert('Error al publicar historia');
-                }
-            }
-
-            // Tab Switching with Data Loading
-            function switchTab(tab) {
-                // Update tab UI
-                document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
-                document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
-
-                // Load appropriate content
-                if (tab === 'posts') {
-                    loadPosts(currentProfileUsername);
-                } else if (tab === 'saved') {
-                    loadSavedPosts();
-                } else if (tab === 'tagged') {
-                    loadTaggedPosts();
-                }
-            }
-
-            // Load Saved Posts
-            async function loadSavedPosts() {
-                const session = JSON.parse(localStorage.getItem('ek_user'));
-                if (!session) return;
-
-                const grid = document.getElementById('postsGrid');
-                grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:#666;">Cargando...</div>';
-
-                try {
-                    const res = await fetch(`/api/profile/${currentProfileUsername}/saved`, {
-                        headers: { 'Authorization': `Bearer ${session.token}` }
-                    });
-
-                    if (res.ok) {
-                        const posts = await res.json();
-
-                        if (posts.length === 0) {
-                            grid.innerHTML = `
+                    if (posts.length === 0) {
+                        grid.innerHTML = `
                                 <div class="empty-state" style="grid-column:1/-1;text-align:center;padding:60px 20px;">
                                     <div style="font-size:48px;margin-bottom:16px;">🔖</div>
                                     <div style="font-size:18px;font-weight:600;margin-bottom:8px;">No hay posts guardados</div>
                                     <div style="color:#666;font-size:14px;">Los posts que guardes aparecerán aquí</div>
                                 </div>
                             `;
-                            return;
-                        }
+                        return;
+                    }
 
-                        grid.innerHTML = posts.map(p => {
-                            const thumb = p.video || p.thumbnail || p.image_url || '';
-                            const likes = p.likes?.length || 0;
-                            const comments = p.comments?.length || 0;
-                            return `
+                    grid.innerHTML = posts.map(p => {
+                        const thumb = p.video || p.thumbnail || p.image_url || '';
+                        const likes = p.likes?.length || 0;
+                        const comments = p.comments?.length || 0;
+                        return `
                                 <div class="grid-item" style="background:#1a1a1a;cursor:pointer;" onclick="window.location.href='/?post=${p.id || p._id}'">
                                     <video src="${p.video || thumb}" style="width:100%;height:100%;object-fit:cover;" muted></video>
                                     <div class="grid-item-overlay">
@@ -1488,48 +1755,48 @@
                                     </div>
                                 </div>
                             `;
-                        }).join('');
-                    } else {
-                        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:#f44336;">Error al cargar posts guardados</div>';
-                    }
-                } catch (e) {
-                    console.error(e);
-                    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:#f44336;">Error de conexión</div>';
+                    }).join('');
+                } else {
+                    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:#f44336;">Error al cargar posts guardados</div>';
                 }
+            } catch (e) {
+                console.error(e);
+                grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:#f44336;">Error de conexión</div>';
             }
+        }
 
-            // Load Tagged Posts
-            async function loadTaggedPosts() {
-                const session = JSON.parse(localStorage.getItem('ek_user'));
-                if (!session) return;
+        // Load Tagged Posts
+        async function loadTaggedPosts() {
+            const session = JSON.parse(localStorage.getItem('ek_user'));
+            if (!session) return;
 
-                const grid = document.getElementById('postsGrid');
-                grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:#666;">Cargando...</div>';
+            const grid = document.getElementById('postsGrid');
+            grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:#666;">Cargando...</div>';
 
-                try {
-                    const res = await fetch(`/api/profile/${currentProfileUsername}/tagged`, {
-                        headers: { 'Authorization': `Bearer ${session.token}` }
-                    });
+            try {
+                const res = await fetch(`/api/profile/${currentProfileUsername}/tagged`, {
+                    headers: { 'Authorization': `Bearer ${session.token}` }
+                });
 
-                    if (res.ok) {
-                        const posts = await res.json();
+                if (res.ok) {
+                    const posts = await res.json();
 
-                        if (posts.length === 0) {
-                            grid.innerHTML = `
+                    if (posts.length === 0) {
+                        grid.innerHTML = `
                                 <div class="empty-state" style="grid-column:1/-1;text-align:center;padding:60px 20px;">
                                     <div style="font-size:48px;margin-bottom:16px;">🏷️</div>
                                     <div style="font-size:18px;font-weight:600;margin-bottom:8px;">No hay posts etiquetados</div>
                                     <div style="color:#666;font-size:14px;">Cuando te etiqueten en posts, aparecerán aquí</div>
                                 </div>
                             `;
-                            return;
-                        }
+                        return;
+                    }
 
-                        grid.innerHTML = posts.map(p => {
-                            const thumb = p.video || p.thumbnail || p.image_url || '';
-                            const likes = p.likes?.length || 0;
-                            const comments = p.comments?.length || 0;
-                            return `
+                    grid.innerHTML = posts.map(p => {
+                        const thumb = p.video || p.thumbnail || p.image_url || '';
+                        const likes = p.likes?.length || 0;
+                        const comments = p.comments?.length || 0;
+                        return `
                                 <div class="grid-item" style="background:#1a1a1a;cursor:pointer;" onclick="window.location.href='/?post=${p.id || p._id}'">
                                     <video src="${p.video || thumb}" style="width:100%;height:100%;object-fit:cover;" muted></video>
                                     <div class="grid-item-overlay">
@@ -1538,44 +1805,339 @@
                                     </div>
                                 </div>
                             `;
-                        }).join('');
-                    } else {
-                        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:#f44336;">Error al cargar posts etiquetados</div>';
-                    }
-                } catch (e) {
-                    console.error(e);
-                    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:#f44336;">Error de conexión</div>';
+                    }).join('');
+                } else {
+                    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:#f44336;">Error al cargar posts etiquetados</div>';
                 }
+            } catch (e) {
+                console.error(e);
+                grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:#f44336;">Error de conexión</div>';
+            }
+        }
+
+        // Stories & Highlights Functions
+        async function loadStories(username) {
+            const session = JSON.parse(localStorage.getItem('ek_user'));
+            const headers = {};
+            if (session?.token) headers['Authorization'] = `Bearer ${session.token}`;
+
+            try {
+                const res = await fetch(`/api/profile/${username}`, { headers });
+                if (res.ok) {
+                    const userData = await res.json();
+                    const stories = userData.stories || [];
+                    const avatarContainer = document.getElementById('avatarContainer');
+
+                    if (stories.length > 0) {
+                        if (avatarContainer) avatarContainer.classList.add('has-story');
+                        currentStories = stories;
+                        console.log('✅ Stories loaded (Avatar Ring ON):', currentStories.length);
+                    } else {
+                        if (avatarContainer) avatarContainer.classList.remove('has-story');
+                        currentStories = [];
+                    }
+                }
+            } catch (e) {
+                console.error('Error loading stories:', e);
+            }
+        }
+
+        async function loadHighlights(username) {
+            const session = JSON.parse(localStorage.getItem('ek_user'));
+            const headers = {};
+            if (session?.token) headers['Authorization'] = `Bearer ${session.token}`;
+
+            try {
+                const res = await fetch(`/api/profile/${username}`, { headers });
+                if (res.ok) {
+                    const userData = await res.json();
+                    console.log('✨ HIGHLIGHTS DATA from API:', userData.highlights);
+                    if (userData.highlights && userData.highlights.length > 0) {
+                        console.log('✨ First highlight COMPLETE:', userData.highlights[0]);
+                        console.log('✨ First highlight fields:', Object.keys(userData.highlights[0]));
+                        console.log('✨ First highlight _id:', userData.highlights[0]._id);
+                        console.log('✨ First highlight video:', userData.highlights[0].video);
+                        console.log('✨ First highlight thumbnail:', userData.highlights[0].thumbnail);
+                    }
+                    const highlights = userData.highlights || [];
+
+                    const highlightsSection = document.getElementById('highlightsSection');
+                    const highlightsList = document.getElementById('highlightsList');
+
+                    if (highlights.length > 0) {
+                        highlightsSection.style.display = 'block';
+                        highlightsList.innerHTML = highlights.map(h => `
+                                <div class="highlight-item" onclick="viewHighlight('${h._id || h.id}')">
+                                    <div class="highlight-circle">
+                                        <div class="highlight-inner">
+                                            <img src="${h.media_url || 'data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27100%27 height=%27100%27%3E%3Crect fill=%27%23333%27 width=%27100%27 height=%27100%27/%3E%3C/svg%3E'}" 
+                                                 style="width:100%;height:100%;object-fit:cover;">
+                                        </div>
+                                    </div>
+                                    <div class="highlight-label">${h.highlight_title || 'Destacado'}</div>
+                                </div>
+                            `).join('');
+                    } else if (isOwnProfile) {
+                        highlightsSection.style.display = 'block';
+                    } else {
+                        highlightsSection.style.display = 'none';
+                    }
+                }
+            } catch (e) {
+                console.error('Error loading highlights:', e);
+            }
+        }
+
+        // Story Viewer Variables
+        let currentStories = [];
+        let currentStoryIndex = 0;
+        let storyProgressInterval = null;
+
+        async function viewStory(storyId) {
+            const session = JSON.parse(localStorage.getItem('ek_user'));
+            try {
+                // Mark as viewed
+                await fetch(`/api/stories/${storyId}/view`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${session.token}` }
+                });
+
+                // Get all stories
+                const res = await fetch(`/api/profile/${currentProfileUsername}`, {
+                    headers: { 'Authorization': `Bearer ${session.token}` }
+                });
+                const userData = await res.json();
+                currentStories = userData.stories || [];
+
+                // Find index of clicked story
+                currentStoryIndex = currentStories.findIndex(s => (s._id || s.id) === storyId);
+
+                if (currentStoryIndex !== -1) {
+                    openStoryViewer();
+                } else {
+                    alert('Historia no encontrada');
+                }
+            } catch (e) {
+                console.error('Error viewing story:', e);
+                alert('Error al cargar historia');
+            }
+        }
+
+        async function viewHighlight(highlightId) {
+            const session = JSON.parse(localStorage.getItem('ek_user'));
+            try {
+                const res = await fetch(`/api/profile/${currentProfileUsername}`, {
+                    headers: { 'Authorization': `Bearer ${session.token}` }
+                });
+                const userData = await res.json();
+                currentStories = userData.highlights || [];
+
+                currentStoryIndex = currentStories.findIndex(h => (h._id || h.id) === highlightId);
+
+                if (currentStoryIndex !== -1) {
+                    openStoryViewer();
+                } else {
+                    alert('Highlight no encontrado');
+                }
+            } catch (e) {
+                console.error('Error viewing highlight:', e);
+                alert('Error al cargar highlight');
+            }
+        }
+
+        function openStoryViewer() {
+            const modal = document.getElementById('storyViewerModal');
+            if (!modal) return;
+            modal.style.display = 'block';
+            document.body.style.overflow = 'hidden';
+            displayCurrentStory();
+        }
+
+        function closeStoryViewer() {
+            const modal = document.getElementById('storyViewerModal');
+            if (!modal) return;
+            modal.style.display = 'none';
+            document.body.style.overflow = 'auto';
+            if (storyProgressInterval) {
+                clearInterval(storyProgressInterval);
+            }
+        }
+
+        function displayCurrentStory() {
+            if (currentStoryIndex < 0 || currentStoryIndex >= currentStories.length) {
+                closeStoryViewer();
+                return;
             }
 
-            // Followers/Following
-            function showFollowers() {
-                alert('Función en desarrollo: Ver seguidores');
+            const story = currentStories[currentStoryIndex];
+
+            // Update progress bars
+            const progressBars = document.getElementById('storyProgressBars');
+            progressBars.innerHTML = currentStories.map((_, idx) => `
+                    <div class="story-progress-bar">
+                        <div class="story-progress-fill" id="progress-${idx}" style="width: ${idx < currentStoryIndex ? '100%' : '0%'}"></div>
+                    </div>
+                `).join('');
+
+            // Update header
+            const avatarImg = document.getElementById('avatarBox');
+            // Use a default avatar if specific one is missing, but try to use the profile's avatar
+            const userAvatarSrc = avatarImg ? avatarImg.src : '/static/default-avatar.png';
+
+            document.getElementById('storyUserAvatar').src = userAvatarSrc;
+            document.getElementById('storyUsername').textContent = story.author || currentProfileUsername || 'Usuario';
+            document.getElementById('storyTime').textContent = getTimeAgo(story.created_at);
+
+            // Update content
+            const wrapper = document.getElementById('storyContentWrapper');
+            const mediaUrl = story.media_url;
+
+            // Determine if video or image based on extension or explicit type if available
+            const isVideo = mediaUrl && (mediaUrl.toLowerCase().endsWith('.mp4') || mediaUrl.toLowerCase().endsWith('.webm'));
+
+            if (isVideo) {
+                wrapper.innerHTML = `<video src="${mediaUrl}" autoplay muted playsinline style="width:100%;max-height:90vh;object-fit:contain;border-radius:8px;"></video>`;
+            } else {
+                wrapper.innerHTML = `<img src="${mediaUrl}" style="width:100%;max-height:90vh;object-fit:contain;border-radius:8px;">`;
             }
 
-            function showFollowing() {
-                alert('Función en desarrollo: Ver siguiendo');
+            // Update text overlay
+            const textOverlay = document.getElementById('storyTextOverlay');
+            if (story.text) {
+                textOverlay.textContent = story.text;
+                textOverlay.style.display = 'block';
+            } else {
+                textOverlay.style.display = 'none';
             }
 
-            function sendMessage() {
-                alert('Función de mensajería en desarrollo');
+            // Start progress animation
+            startStoryProgress();
+        }
+
+        function startStoryProgress() {
+            if (storyProgressInterval) {
+                clearInterval(storyProgressInterval);
             }
 
-            function createPost() {
-                window.location.href = '/';
-            }
+            const progressFill = document.getElementById(`progress-${currentStoryIndex}`);
+            if (!progressFill) return;
 
-            function logout() {
-                if (!confirm('¿Cerrar sesión?')) return;
-                localStorage.removeItem('ek_user');
-                window.location.href = '/login-page';
-            }
+            let progress = 0;
+            const duration = 5000; // 5 seconds per story
+            const interval = 50; // Update every 50ms
+            const increment = (interval / duration) * 100;
 
-            // Initialize
-            const urlParams = new URLSearchParams(window.location.search);
-            const usernameParam = urlParams.get('user');
-            loadProfile(usernameParam);
-        </script>
+            storyProgressInterval = setInterval(() => {
+                progress += increment;
+                progressFill.style.width = `${Math.min(progress, 100)}%`;
+
+                if (progress >= 100) {
+                    clearInterval(storyProgressInterval);
+                    nextStory();
+                }
+            }, interval);
+        }
+
+        function nextStory() {
+            if (currentStoryIndex < currentStories.length - 1) {
+                currentStoryIndex++;
+                displayCurrentStory();
+            } else {
+                closeStoryViewer();
+            }
+        }
+
+        function previousStory() {
+            if (currentStoryIndex > 0) {
+                currentStoryIndex--;
+                displayCurrentStory();
+            }
+        }
+
+        function getTimeAgo(dateString) {
+            if (!dateString) return '';
+            const now = new Date();
+            const past = new Date(dateString);
+            const diffMs = now - past;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMins / 60);
+            const diffDays = Math.floor(diffHours / 24);
+
+            if (diffMins < 1) return 'Ahora';
+            if (diffMins < 60) return `${diffMins}m`;
+            if (diffHours < 24) return `${diffHours}h`;
+            return `${diffDays}d`;
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            const modal = document.getElementById('storyViewerModal');
+            if (!modal || modal.style.display !== 'block') return;
+
+            if (e.key === 'ArrowRight') nextStory();
+            if (e.key === 'ArrowLeft') previousStory();
+            if (e.key === 'Escape') closeStoryViewer();
+        });
+
+        async function toggleHighlight(storyId) {
+            const session = JSON.parse(localStorage.getItem('ek_user'));
+            try {
+                const res = await fetch(`/api/stories/${storyId}/highlight`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${session.token}` }
+                });
+
+                if (res.ok) {
+                    const data = await res.json();
+                    alert(data.highlighted ? '✨ Agregado a destacados' : '❌ Removido de destacados');
+                    loadHighlights(session.username);
+                }
+            } catch (e) {
+                console.error('Error toggling highlight:', e);
+            }
+        }
+
+        function viewOwnStories() {
+            const session = JSON.parse(localStorage.getItem('ek_user'));
+            if (!session) return;
+
+            // Check if we have loaded stories
+            if (currentStories && currentStories.length > 0) {
+                currentStoryIndex = 0;
+                openStoryViewer();
+            } else if (currentProfileUsername === session.username) {
+                alert('No tienes historias activas. Crea una nueva historia usando el botón "+ Nuevo"');
+            }
+        }
+
+        // Followers/Following
+        function showFollowers() {
+            alert('Función en desarrollo: Ver seguidores');
+        }
+
+        function showFollowing() {
+            alert('Función en desarrollo: Ver siguiendo');
+        }
+
+        function sendMessage() {
+            alert('Función de mensajería en desarrollo');
+        }
+
+        function createPost() {
+            window.location.href = '/';
+        }
+
+        function logout() {
+            if (!confirm('¿Cerrar sesión?')) return;
+            localStorage.removeItem('ek_user');
+            window.location.href = '/login-page';
+        }
+
+        // Initialize
+        const urlParams = new URLSearchParams(window.location.search);
+        const usernameParam = urlParams.get('user');
+        loadProfile(usernameParam);
+    </script>
 </body>
 
 </html>
