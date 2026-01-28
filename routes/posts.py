@@ -1154,6 +1154,7 @@ def get_profile_posts(username):
         
         out.append({
             "id": str(post['_id']),
+            "author": post.get('username', username),
             "video": post.get('video_url', ''),
             "desc": post.get('content', ''),
             "likes": post.get('likes', 0),
@@ -1690,6 +1691,56 @@ def unsave_post(post_id):
         {'$pull': {'saved_posts': oid}}
     )
     return jsonify({'message': 'unsaved'}), 200
+
+@posts_bp.route('/posts/<post_id>/report', methods=['POST'])
+@require_auth
+def report_post(post_id):
+    """Report a post for inappropriate content"""
+    users_collection = get_users_collection()
+    posts_collection = get_posts_collection()
+    reports_collection = users_collection.database.reports
+    
+    try:
+        oid = ObjectId(post_id)
+    except:
+        return jsonify({'error': 'invalid id'}), 400
+    
+    # Verify post exists
+    post = posts_collection.find_one({'_id': oid})
+    if not post:
+        return jsonify({'error': 'post not found'}), 404
+    
+    # Get report data
+    data = request.get_json() or {}
+    reason = data.get('reason', 'No reason provided')
+    details = data.get('details', '')
+    
+    # Check if user already reported this post
+    existing_report = reports_collection.find_one({
+        'reporter_id': g.current_user['_id'],
+        'target_type': 'post',
+        'target_id': str(post_id)
+    })
+    
+    if existing_report:
+        return jsonify({'message': 'Ya reportaste este post anteriormente'}), 200
+    
+    # Create report
+    report = {
+        'reporter_id': g.current_user['_id'],
+        'reporter_username': g.current_user.get('username', 'unknown'),
+        'target_type': 'post',
+        'target_id': str(post_id),
+        'post_author': post.get('author', 'unknown'),
+        'reason': reason,
+        'details': details,
+        'created_at': datetime.now(timezone.utc),
+        'status': 'pending'
+    }
+    
+    reports_collection.insert_one(report)
+    
+    return jsonify({'message': 'Reporte enviado exitosamente'}), 201
 
 @posts_bp.route('/search', methods=['GET'])
 def search_content():

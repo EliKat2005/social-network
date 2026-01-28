@@ -777,6 +777,260 @@
             }
         }
 
+        /* Post Modal - Instagram Style */
+        .post-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .post-modal.open {
+            display: flex;
+        }
+
+        .post-modal-content {
+            background: #0a0a0a;
+            border-radius: 12px;
+            max-width: 1200px;
+            width: 100%;
+            max-height: 90vh;
+            display: flex;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .post-video-section {
+            flex: 1.5;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .post-video-section video {
+            width: 100%;
+            height: 100%;
+            max-height: 90vh;
+            object-fit: contain;
+        }
+
+        .post-info-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            max-width: 400px;
+        }
+
+        .post-modal-header {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            border-bottom: 1px solid #262626;
+            gap: 12px;
+        }
+
+        .post-modal-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .post-modal-user-info {
+            flex: 1;
+        }
+
+        .post-modal-username {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .post-modal-close {
+            background: none;
+            border: none;
+            color: #888;
+            font-size: 28px;
+            cursor: pointer;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+        }
+
+        .post-modal-close:hover {
+            color: #fff;
+        }
+
+        .post-modal-description {
+            padding: 16px;
+            border-bottom: 1px solid #262626;
+        }
+
+        .post-modal-description-text {
+            color: #e8e8e8;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .post-modal-comments {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+        }
+
+        .post-modal-comment {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .comment-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #262626;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .comment-content {
+            flex: 1;
+        }
+
+        .comment-username {
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .comment-text {
+            color: #e8e8e8;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .comment-time {
+            color: #888;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        .post-modal-actions {
+            padding: 12px 16px;
+            border-top: 1px solid #262626;
+            border-bottom: 1px solid #262626;
+        }
+
+        .post-action-buttons {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 8px;
+        }
+
+        .post-action-btn {
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 0;
+            transition: transform 0.1s;
+        }
+
+        .post-action-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .post-action-btn.active {
+            color: #f44336;
+        }
+
+        .post-likes-count {
+            font-weight: 600;
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        .post-modal-comment-input {
+            padding: 12px 16px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .comment-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .comment-input::placeholder {
+            color: #888;
+        }
+
+        .comment-post-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .comment-post-btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .comment-post-btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .comment-post-btn:disabled {
+            background: #333;
+            color: #666;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        @media (max-width: 768px) {
+            .post-modal-content {
+                flex-direction: column;
+                max-height: 95vh;
+            }
+
+            .post-info-section {
+                max-width: 100%;
+                max-height: 50vh;
+            }
+
+            .post-video-section {
+                max-height: 45vh;
+            }
+        }
+
         /* Story Viewer Modal (Instagram Style) */
         .story-viewer-modal {
             display: none;
@@ -1321,9 +1575,26 @@
                     placeholder="Agrega un texto a tu historia..."></textarea>
             </div>
 
+            <div class="form-group">
+                <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none;">
+                    <input type="checkbox" id="highlightCheckbox" style="width: 18px; height: 18px; cursor: pointer;"
+                        onchange="toggleHighlightTitle()">
+                    <span style="color: #fff; font-size: 15px; font-weight: 600;">⭐ Marcar como destacada</span>
+                </label>
+                <small style="color: #888; display: block; margin-top: 6px; margin-left: 28px;">Las historias destacadas
+                    no desaparecen</small>
+            </div>
+
+            <div class="form-group" id="highlightTitleGroup" style="display: none;">
+                <label class="form-label">Título del destacado</label>
+                <input type="text" class="form-input" id="highlightTitle" placeholder="Vacaciones, Cumpleaños, etc."
+                    maxlength="30">
+            </div>
+
             <button class="btn-primary" style="width: 100%;" onclick="publishStory()">Publicar historia</button>
         </div>
     </div>
+
 
     <!-- Hidden Inputs -->
     <input type="file" id="avatarInput" accept="image/*" style="display: none;">
@@ -1452,6 +1723,9 @@
             }
         }
 
+        // Store posts for modal access
+        let currentPosts = [];
+
         async function loadPosts(username) {
             const session = JSON.parse(localStorage.getItem('ek_user'));
             const headers = {};
@@ -1461,6 +1735,7 @@
                 const postsRes = await fetch(`/api/profile/${username}/posts`, { headers });
                 if (postsRes.ok) {
                     const posts = await postsRes.json();
+                    currentPosts = posts; // Store for modal access
                     console.log('📱 POSTS DATA:', posts);
                     if (posts.length > 0) {
                         console.log('First post COMPLETE OBJECT:', posts[0]);
@@ -1483,10 +1758,10 @@
                     }
 
                     grid.innerHTML = '';
-                    posts.forEach(p => {
+                    posts.forEach((p, index) => {
                         const lockedHtml = p.locked ? (`
                                 <div class="locked-overlay" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;background:rgba(0,0,0,0.6);">
-                                    <button class="tap-btn" style="background:#667eea;color:white;border:none;padding:8px 16px;border-radius:20px;cursor:pointer;font-weight:600;" onclick="tapProfilePost('${p.id}', this)">Tap Tap</button>
+                                    <button class="tap-btn" style="background:#667eea;color:white;border:none;padding:8px 16px;border-radius:20px;cursor:pointer;font-weight:600;" onclick="event.stopPropagation(); tapProfilePost('${p.id}', this)">Tap Tap</button>
                                     <div class="reveal-progress" id="progress-${p.id}" style="margin-top:8px;width:80%;background:#333;border-radius:4px;height:4px;">
                                         <i style="display:block;width:${(p.reveal_progress || 0)}%;height:100%;background:#667eea;border-radius:4px;transition:width 0.3s;"></i>
                                     </div>
@@ -1497,23 +1772,33 @@
                         // Try multiple field names for media (API uses 'video' field)
                         const mediaUrl = p.video || p.image_url || p.video_url || p.thumbnail || p.media_url || '';
                         console.log('🎬 Post ID:', p.id, 'mediaUrl:', mediaUrl, 'p.video:', p.video);
-                        const likes = p.likes?.length || 0;
-                        const comments = p.comments?.length || 0;
+                        
+                        // Get actual counts from the post object
+                        const likesCount = p.likes || 0;
+                        const commentsCount = p.comments || p.comments_count || 0;
 
                         const overlayStats = !p.locked ? `
                                 <div class="grid-item-overlay">
-                                    <span class="grid-stat">❤️ ${likes}</span>
-                                    <span class="grid-stat">💬 ${comments}</span>
+                                    <span class="grid-stat">❤️ ${likesCount}</span>
+                                    <span class="grid-stat">💬 ${commentsCount}</span>
                                 </div>
                             ` : '';
 
-                        grid.innerHTML += `
-                                <div class="grid-item" style="background:#1a1a1a;cursor:pointer;" onclick="window.location.href='/?post=${p._id || p.id}'">
-                                    <video src="${mediaUrl}" style="width:100%;height:100%;object-fit:cover;" muted></video>
-                                    ${overlayStats}
-                                    ${lockedHtml}
-                                </div>
-                            `;
+                        const gridItem = document.createElement('div');
+                        gridItem.className = 'grid-item';
+                        gridItem.style.cssText = 'background:#1a1a1a;cursor:pointer;';
+                        gridItem.innerHTML = `
+                            <video src="${mediaUrl}" style="width:100%;height:100%;object-fit:cover;" muted></video>
+                            ${overlayStats}
+                            ${lockedHtml}
+                        `;
+                        
+                        // Only open modal for unlocked posts
+                        if (!p.locked) {
+                            gridItem.onclick = () => openPostModal(p);
+                        }
+                        
+                        grid.appendChild(gridItem);
                     });
                 }
             } catch (e) {
@@ -1866,51 +2151,65 @@
             document.getElementById('storyModal').classList.add('open');
         }
 
+        function toggleHighlightTitle() {
+            const checkbox = document.getElementById('highlightCheckbox');
+            const titleGroup = document.getElementById('highlightTitleGroup');
+            titleGroup.style.display = checkbox.checked ? 'block' : 'none';
+        }
+
         function closeStoryModal() {
             document.getElementById('storyModal').classList.remove('open');
+            document.getElementById('storyText').value = '';
+            document.getElementById('storyInput').value = '';
+            document.getElementById('highlightCheckbox').checked = false;
+            document.getElementById('highlightTitle').value = '';
+            document.getElementById('highlightTitleGroup').style.display = 'none';
         }
 
         async function publishStory() {
-            const fileInput = document.getElementById('storyInput');
+            const file = document.getElementById('storyInput').files[0];
             const text = document.getElementById('storyText').value;
+            const isHighlight = document.getElementById('highlightCheckbox').checked;
+            const highlightTitle = document.getElementById('highlightTitle').value;
 
-            if (!fileInput.files[0] && !text) {
-                alert('Agrega una imagen/video o texto para tu historia');
+            if (!file) {
+                alert('Por favor selecciona una imagen o video');
+                return;
+            }
+
+            if (isHighlight && !highlightTitle.trim()) {
+                alert('Por favor agrega un título para el destacado');
                 return;
             }
 
             const session = JSON.parse(localStorage.getItem('ek_user'));
             const formData = new FormData();
-
-            if (fileInput.files[0]) {
-                formData.append('file', fileInput.files[0]);
-            }
-            if (text) {
-                formData.append('desc', text);
+            formData.append('media', file);
+            if (text) formData.append('text', text);
+            if (isHighlight) {
+                formData.append('highlighted', 'true');
+                formData.append('highlight_title', highlightTitle.trim());
             }
 
             try {
                 const res = await fetch('/api/stories', {
                     method: 'POST',
-                    headers: {
-                        'Authorization': `Bearer ${session.token}`
-                    },
+                    headers: { 'Authorization': `Bearer ${session.token}` },
                     body: formData
                 });
 
                 if (res.ok) {
-                    alert('✅ Historia publicada');
+                    const msg = isHighlight ? '✨ Historia destacada publicada' : '✅ Historia publicada';
+                    alert(msg);
                     closeStoryModal();
-                    fileInput.value = '';
-                    document.getElementById('storyText').value = '';
-                    loadStories(session.username);
+                    loadStories(currentProfileUsername);
+                    loadHighlights(currentProfileUsername);
                 } else {
-                    const error = await res.json();
-                    alert('Error: ' + (error.error || 'No se pudo publicar'));
+                    alert('Error al publicar historia');
                 }
             } catch (e) {
                 console.error(e);
-                alert('Error al publicar historia');
+                alert('Error de conexión');
             }
         }
 
@@ -2542,6 +2841,319 @@
             window.location.href = '/login-page';
         }
 
+        // Post Modal Functions
+        let currentModalPost = null;
+
+        async function openPostModal(post) {
+            currentModalPost = post;
+            const modal = document.getElementById('postModal');
+            
+            console.log('📖 Opening modal for post:', post);
+            console.log('📖 Post ID:', post.id, 'Post _id:', post._id);
+            
+            // Set video
+            const video = document.getElementById('modalVideo');
+            video.src = post.video || post.image_url || post.video_url || post.thumbnail || '';
+            
+            // Set user info
+            document.getElementById('modalUsername').textContent = post.author || 'Usuario';
+            const avatarEl = document.getElementById('modalAvatar');
+            avatarEl.textContent = (post.author || 'U')[0].toUpperCase();
+            
+            // Set description
+            const descText = document.getElementById('modalDescriptionText');
+            descText.textContent = post.desc || post.description || 'Sin descripción';
+            
+            // Set likes count
+            const likesCount = post.likes || 0;
+            document.getElementById('modalLikesCount').textContent = `${likesCount} me gusta`;
+            
+            // Set like button state
+            const likeBtn = document.getElementById('modalLikeBtn');
+            if (post.liked) {
+                likeBtn.style.color = '#f44336';
+                likeBtn.classList.add('active');
+            } else {
+                likeBtn.style.color = '#fff';
+                likeBtn.classList.remove('active');
+            }
+            
+            // Set save button state
+            const saveBtn = document.getElementById('modalSaveBtn');
+            if (post.saved) {
+                saveBtn.style.color = '#667eea';
+                saveBtn.classList.add('active');
+            } else {
+                saveBtn.style.color = '#fff';
+                saveBtn.classList.remove('active');
+            }
+            
+            // Load comments
+            await loadModalComments(post.id || post._id);
+            
+            // Setup comment input listener
+            const commentInput = document.getElementById('modalCommentInput');
+            const commentBtn = document.getElementById('modalCommentPostBtn');
+            
+            // Remove any previous listeners by cloning
+            const newInput = commentInput.cloneNode(true);
+            commentInput.parentNode.replaceChild(newInput, commentInput);
+            
+            // Check initial state
+            commentBtn.disabled = !newInput.value.trim();
+            
+            // Add input listener
+            newInput.addEventListener('input', (e) => {
+                commentBtn.disabled = !e.target.value.trim();
+            });
+            
+            // Show modal
+            modal.classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closePostModal() {
+            const modal = document.getElementById('postModal');
+            modal.classList.remove('open');
+            document.body.style.overflow = 'auto';
+            
+            // Stop video
+            const video = document.getElementById('modalVideo');
+            video.pause();
+            video.src = '';
+            
+            // Clear comment input
+            document.getElementById('modalCommentInput').value = '';
+            document.getElementById('modalCommentPostBtn').disabled = true;
+        }
+
+        async function loadModalComments(postId) {
+            const session = JSON.parse(localStorage.getItem('ek_user'));
+            const headers = {};
+            if (session?.token) headers['Authorization'] = `Bearer ${session.token}`;
+            
+            console.log('🔍 Loading comments for post:', postId);
+            
+            try {
+                const res = await fetch(`/api/posts/${postId}/comments`, { headers });
+                if (res.ok) {
+                    const comments = await res.json();
+                    const commentsContainer = document.getElementById('modalComments');
+                    
+                    if (comments.length === 0) {
+                        commentsContainer.innerHTML = `
+                            <div style="text-align:center;color:#666;padding:40px 20px;">
+                                <div style="font-size:32px;margin-bottom:8px;">💬</div>
+                                <div>No hay comentarios aún</div>
+                                <div style="font-size:12px;margin-top:4px;">Sé el primero en comentar</div>
+                            </div>
+                        `;
+                        return;
+                    }
+                    
+                    commentsContainer.innerHTML = comments.map(c => {
+                        const timeAgo = getTimeAgo(c.created_at);
+                        const author = c.author || c.user || 'Usuario';
+                        const avatar = author[0].toUpperCase();
+                        return `
+                            <div class="post-modal-comment">
+                                <div class="comment-avatar">${avatar}</div>
+                                <div class="comment-content">
+                                    <div class="comment-username">${author}</div>
+                                    <div class="comment-text">${c.text || c.comment || ''}</div>
+                                    <div class="comment-time">${timeAgo}</div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            } catch (e) {
+                console.error('Error loading comments:', e);
+            }
+        }
+
+        async function toggleModalLike() {
+            if (!currentModalPost) return;
+            
+            const session = JSON.parse(localStorage.getItem('ek_user'));
+            if (!session || !session.token) {
+                alert('Debes iniciar sesión para dar like');
+                return;
+            }
+            
+            const likeBtn = document.getElementById('modalLikeBtn');
+            const likesCountEl = document.getElementById('modalLikesCount');
+            const isLiked = likeBtn.classList.contains('active');
+            
+            // Optimistic update
+            const currentLikes = currentModalPost.likes || 0;
+            const newLikes = isLiked ? currentLikes - 1 : currentLikes + 1;
+            
+            likeBtn.classList.toggle('active');
+            likeBtn.style.color = isLiked ? '#fff' : '#f44336';
+            likesCountEl.textContent = `${newLikes} me gusta`;
+            
+            try {
+                const res = await fetch(`/api/posts/${currentModalPost.id || currentModalPost._id}/like`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${session.token}`
+                    }
+                });
+                
+                if (res.ok) {
+                    const data = await res.json();
+                    // Update with server data
+                    currentModalPost.likes = data.likes;
+                    currentModalPost.liked = data.liked;
+                    likesCountEl.textContent = `${data.likes} me gusta`;
+                } else {
+                    // Revert on error
+                    likeBtn.classList.toggle('active');
+                    likeBtn.style.color = isLiked ? '#f44336' : '#fff';
+                    likesCountEl.textContent = `${currentLikes} me gusta`;
+                }
+            } catch (e) {
+                console.error('Error toggling like:', e);
+                // Revert on error
+                likeBtn.classList.toggle('active');
+                likeBtn.style.color = isLiked ? '#f44336' : '#fff';
+                likesCountEl.textContent = `${currentLikes} me gusta`;
+            }
+        }
+
+        async function toggleModalSave() {
+            if (!currentModalPost) return;
+            
+            const session = JSON.parse(localStorage.getItem('ek_user'));
+            if (!session || !session.token) {
+                alert('Debes iniciar sesión para guardar posts');
+                return;
+            }
+            
+            const saveBtn = document.getElementById('modalSaveBtn');
+            const isSaved = saveBtn.classList.contains('active');
+            
+            try {
+                const res = await fetch(`/api/posts/${currentModalPost.id || currentModalPost._id}/save`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${session.token}`
+                    }
+                });
+                
+                if (res.ok) {
+                    const data = await res.json();
+                    saveBtn.classList.toggle('active');
+                    saveBtn.style.color = data.saved ? '#667eea' : '#fff';
+                    currentModalPost.saved = data.saved;
+                    
+                    // Show notification
+                    const msg = data.saved ? '✅ Post guardado' : '❌ Post removido';
+                    showNotification(msg);
+                }
+            } catch (e) {
+                console.error('Error toggling save:', e);
+            }
+        }
+
+        async function addModalComment() {
+            if (!currentModalPost) return;
+            
+            const session = JSON.parse(localStorage.getItem('ek_user'));
+            if (!session || !session.token) {
+                alert('Debes iniciar sesión para comentar');
+                return;
+            }
+            
+            const input = document.getElementById('modalCommentInput');
+            const text = input.value.trim();
+            
+            if (!text) return;
+            
+            const postId = currentModalPost.id || currentModalPost._id;
+            console.log('💬 Adding comment to post:', postId);
+            
+            try {
+                const res = await fetch(`/api/posts/${postId}/comments`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${session.token}`
+                    },
+                    body: JSON.stringify({ text })
+                });
+                
+                if (res.ok) {
+                    input.value = '';
+                    document.getElementById('modalCommentPostBtn').disabled = true;
+                    await loadModalComments(currentModalPost.id || currentModalPost._id);
+                    
+                    // Update comment count in grid (try both field names)
+                    if (currentModalPost.comments !== undefined) {
+                        currentModalPost.comments++;
+                    }
+                    if (currentModalPost.comments_count !== undefined) {
+                        currentModalPost.comments_count++;
+                    }
+                }
+            } catch (e) {
+                console.error('Error adding comment:', e);
+            }
+        }
+
+        function focusModalComment() {
+            document.getElementById('modalCommentInput').focus();
+        }
+
+        async function shareModalPost() {
+            if (!currentModalPost) return;
+            
+            const url = `${window.location.origin}/?post=${currentModalPost.id || currentModalPost._id}`;
+            const text = `Mira este post de ${currentModalPost.author || 'un usuario'}`;
+            
+            if (navigator.share) {
+                try {
+                    await navigator.share({ title: 'Post', text, url });
+                } catch (e) {
+                    console.log('Share cancelled');
+                }
+            } else {
+                // Fallback: copy to clipboard
+                try {
+                    await navigator.clipboard.writeText(url);
+                    showNotification('🔗 Enlace copiado al portapapeles');
+                } catch (e) {
+                    alert(`Enlace del post: ${url}`);
+                }
+            }
+        }
+
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.textContent = message;
+            notification.style.cssText = `
+                position: fixed;
+                top: 80px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: rgba(0, 0, 0, 0.9);
+                color: white;
+                padding: 12px 24px;
+                border-radius: 8px;
+                z-index: 10000;
+                font-size: 14px;
+                font-weight: 600;
+            `;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 2000);
+        }
+
         // Initialize
         const urlParams = new URLSearchParams(window.location.search);
         const usernameParam = urlParams.get('user');
@@ -2558,6 +3170,61 @@
             </div>
             <div class="user-list-modal-body" id="userListModalBody">
                 <!-- Users will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Post Modal - Instagram Style -->
+    <div class="post-modal" id="postModal">
+        <div class="post-modal-content">
+            <div class="post-video-section">
+                <video id="modalVideo" controls autoplay loop muted></video>
+            </div>
+            <div class="post-info-section">
+                <div class="post-modal-header">
+                    <div class="post-modal-avatar" id="modalAvatar">👤</div>
+                    <div class="post-modal-user-info">
+                        <div class="post-modal-username" id="modalUsername">Usuario</div>
+                    </div>
+                    <button class="post-modal-close" onclick="closePostModal()">×</button>
+                </div>
+                
+                <div class="post-modal-description" id="modalDescription">
+                    <div class="post-modal-description-text" id="modalDescriptionText"></div>
+                </div>
+                
+                <div class="post-modal-comments" id="modalComments">
+                    <!-- Comments will be loaded here -->
+                </div>
+                
+                <div class="post-modal-actions">
+                    <div class="post-action-buttons">
+                        <button class="post-action-btn" id="modalLikeBtn" onclick="toggleModalLike()">
+                            ❤️
+                        </button>
+                        <button class="post-action-btn" onclick="focusModalComment()">
+                            💬
+                        </button>
+                        <button class="post-action-btn" id="modalSaveBtn" onclick="toggleModalSave()">
+                            🔖
+                        </button>
+                        <button class="post-action-btn" onclick="shareModalPost()">
+                            📤
+                        </button>
+                    </div>
+                    <div class="post-likes-count" id="modalLikesCount">0 me gusta</div>
+                </div>
+                
+                <div class="post-modal-comment-input">
+                    <input type="text" 
+                           class="comment-input" 
+                           id="modalCommentInput" 
+                           placeholder="Agrega un comentario..."
+                           onkeypress="if(event.key==='Enter' && this.value.trim()) addModalComment()">
+                    <button class="comment-post-btn" onclick="addModalComment()" id="modalCommentPostBtn">
+                        Publicar
+                    </button>
+                </div>
             </div>
         </div>
     </div>

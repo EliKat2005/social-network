@@ -372,6 +372,28 @@
             }
         }
 
+        @keyframes slideDown {
+            from {
+                transform: translate(-50%, -100%);
+                opacity: 0;
+            }
+            to {
+                transform: translate(-50%, 0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translate(-50%, 0);
+                opacity: 1;
+            }
+            to {
+                transform: translate(-50%, -100%);
+                opacity: 0;
+            }
+        }
+
         /* Modal Mejorado */
         .modal-overlay {
             display: none;
@@ -904,8 +926,34 @@
     <script>
         // Session Check
         const session = JSON.parse(localStorage.getItem('ek_user') || '{}');
+        console.log('🔑 Session loaded:', { hasToken: !!session.token, username: session.username });
+        
         if (!session.token) {
+            console.warn('⚠️ No token found, redirecting to login');
             window.location.href = '/login-page';
+        }
+
+        // Validar token al cargar
+        async function validateToken() {
+            try {
+                const res = await fetch('/api/feed/for-you', {
+                    headers: { 'Authorization': `Bearer ${session.token}` }
+                });
+                
+                if (res.status === 401) {
+                    console.error('❌ Token inválido o expirado');
+                    showNotification('⚠️ Tu sesión expiró. Redirigiendo al login...');
+                    setTimeout(() => {
+                        localStorage.removeItem('ek_user');
+                        window.location.href = '/login-page';
+                    }, 2000);
+                    return false;
+                }
+                return true;
+            } catch (e) {
+                console.error('Error validating token:', e);
+                return false;
+            }
         }
 
         let currentFeed = 'all';
@@ -1195,23 +1243,36 @@
 
                 if (comments.length === 0) {
                     list.innerHTML = '<div class="empty-state"><div class="empty-icon">💬</div><div class="empty-text">Sé el primero en comentar</div></div>';
-                    return;
+                } else {
+                    list.innerHTML = comments.map(c => `
+                        <div class="comment">
+                            <div class="comment-user">@${c.user || c.username}</div>
+                            <div class="comment-text">${c.text}</div>
+                        </div>
+                    `).join('');
                 }
-
-                list.innerHTML = comments.map(c => `
-                    <div class="comment">
-                        <div class="comment-user">@${c.username}</div>
-                        <div class="comment-text">${c.text}</div>
-                    </div>
-                `).join('');
+                
+                // Actualizar contador de comentarios en el feed
+                const commentCounter = document.querySelector(`[onclick="openComments('${postId}')"] .action-count`);
+                if (commentCounter) {
+                    commentCounter.textContent = comments.length;
+                }
             } catch (e) {
                 console.error(e);
             }
         }
 
         async function addComment() {
+            if (!session.token) {
+                showNotification('⚠️ Debes iniciar sesión');
+                return;
+            }
+
             const text = document.getElementById('commentInput').value.trim();
-            if (!text) return;
+            if (!text) {
+                showNotification('⚠️ Escribe un comentario');
+                return;
+            }
 
             try {
                 const res = await fetch(`/api/posts/${currentPostId}/comments`, {
@@ -1223,62 +1284,306 @@
                     body: JSON.stringify({ text })
                 });
 
+                if (res.status === 401) {
+                    showNotification('⚠️ Sesión expirada. Inicia sesión nuevamente.');
+                    setTimeout(() => {
+                        localStorage.removeItem('ek_user');
+                        window.location.href = '/login-page';
+                    }, 2000);
+                    return;
+                }
+
                 if (res.ok) {
                     document.getElementById('commentInput').value = '';
+                    showNotification('✅ Comentario añadido');
                     loadComments(currentPostId);
+                } else {
+                    const error = await res.json();
+                    showNotification(`❌ Error: ${error.error || 'No se pudo comentar'}`);
                 }
             } catch (e) {
-                alert('Error al comentar');
+                console.error(e);
+                showNotification('❌ Error de conexión');
             }
         }
 
         // Toggle Like
         async function toggleLike(postId, btn) {
+            if (!session.token) {
+                showNotification('⚠️ Debes iniciar sesión');
+                return;
+            }
+
             const isLiked = btn.classList.contains('liked');
             const method = isLiked ? 'DELETE' : 'POST';
+            const countEl = btn.querySelector('.action-count');
+            const currentCount = parseInt(countEl?.textContent || '0');
+
+            // Actualización optimista (inmediata)
+            const newCount = isLiked ? Math.max(0, currentCount - 1) : (currentCount + 1);
+            if (countEl) {
+                countEl.textContent = newCount;
+            }
+            btn.classList.toggle('liked');
 
             try {
                 const res = await fetch(`/api/posts/${postId}/like`, {
                     method,
-                    headers: { 'Authorization': `Bearer ${session.token}` }
+                    headers: { 
+                        'Authorization': `Bearer ${session.token}`,
+                        'Content-Type': 'application/json'
+                    }
                 });
 
-                if (res.ok) {
-                    const data = await res.json();
-                    btn.classList.toggle('liked');
-                    const countEl = btn.querySelector('.action-count');
+                if (res.status === 401) {
+                    // Revertir cambios optimistas
                     if (countEl) {
-                        countEl.textContent = data.likes || 0;
+                        countEl.textContent = currentCount;
                     }
+                    btn.classList.toggle('liked');
+                    
+                    showNotification('⚠️ Sesión expirada. Inicia sesión nuevamente.');
+                    setTimeout(() => {
+                        localStorage.removeItem('ek_user');
+                        window.location.href = '/login-page';
+                    }, 2000);
+                    return;
+                }
+
+                if (res.ok) {
+                    // ✅ No actualizar con el servidor, confiar en la actualización optimista
+                    // El contador ya está correcto (newCount)
+                    console.log(`✅ Like ${isLiked ? 'eliminado' : 'añadido'} correctamente`);
+                } else {
+                    // Revertir cambios optimistas en caso de error
+                    if (countEl) {
+                        countEl.textContent = currentCount;
+                    }
+                    btn.classList.toggle('liked');
+                    
+                    const error = await res.json();
+                    showNotification(`❌ Error: ${error.error || 'No se pudo dar like'}`);
                 }
             } catch (e) {
+                // Revertir cambios optimistas en caso de error
+                if (countEl) {
+                    countEl.textContent = currentCount;
+                }
+                btn.classList.toggle('liked');
+                
                 console.error(e);
+                showNotification('❌ Error de conexión');
             }
         }
 
         // Toggle Save
         async function toggleSave(postId, btn) {
+            if (!session.token) {
+                showNotification('⚠️ Debes iniciar sesión');
+                return;
+            }
+
             const isSaved = btn.classList.contains('saved');
-            const method = isSaved ? 'DELETE' : 'POST';
+            
+            // Si ya está guardado, mostrar notificación y no hacer nada
+            if (!isSaved) {
+                // Intentar guardar
+                try {
+                    const res = await fetch(`/api/posts/${postId}/save`, {
+                        method: 'POST',
+                        headers: { 
+                            'Authorization': `Bearer ${session.token}`,
+                            'Content-Type': 'application/json'
+                        }
+                    });
+
+                    if (res.status === 401) {
+                        showNotification('⚠️ Sesión expirada. Inicia sesión nuevamente.');
+                        setTimeout(() => {
+                            localStorage.removeItem('ek_user');
+                            window.location.href = '/login-page';
+                        }, 2000);
+                        return;
+                    }
+
+                    if (res.ok) {
+                        btn.classList.add('saved');
+                        const iconEl = btn.querySelector('.action-icon');
+                        if (iconEl) {
+                            iconEl.textContent = '🔖';
+                        }
+                        showNotification('✅ Post guardado');
+                    } else {
+                        const error = await res.json();
+                        showNotification(`❌ Error: ${error.error || 'No se pudo guardar'}`);
+                    }
+                } catch (e) {
+                    console.error(e);
+                    showNotification('❌ Error de conexión');
+                }
+            } else {
+                // Ya está guardado, solo mostrar mensaje
+                showNotification('ℹ️ Este post ya está guardado. Ve a tu perfil para verlo.');
+            }
+        }
+
+        // Share Post
+        function sharePost(postId, btn) {
+            const postUrl = `${window.location.origin}/post/${postId}`;
+            
+            // Animación del botón
+            btn.style.transform = 'scale(1.2)';
+            setTimeout(() => {
+                btn.style.transform = 'scale(1)';
+            }, 200);
+
+            // Intentar usar la API Web Share si está disponible
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Mira este post en EK',
+                    text: '¡Mira este increíble contenido!',
+                    url: postUrl
+                }).then(() => {
+                    console.log('Compartido exitosamente');
+                }).catch((error) => {
+                    console.log('Error al compartir:', error);
+                    copyToClipboard(postUrl);
+                });
+            } else {
+                // Fallback: copiar al portapapeles
+                copyToClipboard(postUrl);
+            }
+        }
+
+        // Copy to clipboard helper
+        function copyToClipboard(text) {
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showNotification('✅ Enlace copiado al portapapeles');
+                }).catch(() => {
+                    fallbackCopy(text);
+                });
+            } else {
+                fallbackCopy(text);
+            }
+        }
+
+        // Fallback copy method
+        function fallbackCopy(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showNotification('✅ Enlace copiado al portapapeles');
+            } catch (err) {
+                showNotification('❌ No se pudo copiar el enlace');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // Show notification
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.textContent = message;
+            notification.style.cssText = `
+                position: fixed;
+                top: 100px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: rgba(0, 0, 0, 0.9);
+                color: white;
+                padding: 12px 24px;
+                border-radius: 24px;
+                z-index: 10000;
+                font-weight: 600;
+                font-size: 14px;
+                box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+                animation: slideDown 0.3s ease;
+            `;
+            document.body.appendChild(notification);
+            setTimeout(() => {
+                notification.style.animation = 'slideUp 0.3s ease';
+                setTimeout(() => notification.remove(), 300);
+            }, 2500);
+        }
+
+        // Report Post
+        async function reportPost(postId, btn) {
+            if (!session.token) {
+                showNotification('⚠️ Debes iniciar sesión');
+                return;
+            }
+
+            // Animación del botón
+            btn.style.transform = 'scale(1.2)';
+            setTimeout(() => {
+                btn.style.transform = 'scale(1)';
+            }, 200);
+
+            const reasons = [
+                'Contenido inapropiado',
+                'Spam o publicidad',
+                'Información falsa',
+                'Acoso o intimidación',
+                'Violencia o contenido peligroso',
+                'Otro'
+            ];
+
+            const reasonsList = reasons.map((r, i) => `${i + 1}. ${r}`).join('\n');
+            const choice = prompt(`¿Por qué reportas este post?\n\n${reasonsList}\n\nEscribe el número (1-${reasons.length}):`);
+
+            if (!choice) return;
+
+            const index = parseInt(choice) - 1;
+            if (index < 0 || index >= reasons.length) {
+                showNotification('⚠️ Opción inválida');
+                return;
+            }
+
+            const reason = reasons[index];
+            let details = '';
+
+            if (index === reasons.length - 1) {
+                details = prompt('Por favor, describe el problema:');
+                if (!details) return;
+            }
 
             try {
-                const res = await fetch(`/api/posts/${postId}/save`, {
-                    method,
-                    headers: { 'Authorization': `Bearer ${session.token}` }
+                const res = await fetch(`/api/posts/${postId}/report`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${session.token}`
+                    },
+                    body: JSON.stringify({ reason, details })
                 });
 
+                if (res.status === 401) {
+                    showNotification('⚠️ Sesión expirada. Inicia sesión nuevamente.');
+                    setTimeout(() => {
+                        localStorage.removeItem('ek_user');
+                        window.location.href = '/login-page';
+                    }, 2000);
+                    return;
+                }
+
                 if (res.ok) {
-                    btn.classList.toggle('saved');
-                    const iconEl = btn.querySelector('.action-icon');
-                    if (iconEl) {
-                        iconEl.textContent = btn.classList.contains('saved') ? '🔖' : '📑';
-                    }
+                    showNotification('✅ Reporte enviado. Gracias por mantener EK seguro.');
                 } else {
-                    alert('Error al guardar el post');
+                    const error = await res.json();
+                    if (error.message && error.message.includes('ya reportaste')) {
+                        showNotification('ℹ️ Ya habías reportado este post anteriormente');
+                    } else {
+                        showNotification(`❌ ${error.error || error.message || 'Error al enviar el reporte'}`);
+                    }
                 }
             } catch (e) {
                 console.error(e);
-                alert('Error al guardar el post');
+                showNotification('❌ Error de conexión');
             }
         }
 
@@ -1488,10 +1793,16 @@
                                 </div>
                                 <div class="action-btn" onclick="openComments('${post.id}')">
                                     <div class="action-icon">💬</div>
-                                    <div class="action-count">0</div>
+                                    <div class="action-count">${post.comments || post.comments_count || 0}</div>
                                 </div>
                                 <div class="action-btn ${post.saved ? 'saved' : ''}" id="save-btn-${post.id}" onclick="toggleSave('${post.id}', this)">
                                     <div class="action-icon">${post.saved ? '🔖' : '📑'}</div>
+                                </div>
+                                <div class="action-btn" onclick="sharePost('${post.id}', this)">
+                                    <div class="action-icon">📤</div>
+                                </div>
+                                <div class="action-btn" onclick="reportPost('${post.id}', this)">
+                                    <div class="action-icon">⚠️</div>
                                 </div>
                             </div>
                         </div>
@@ -1517,16 +1828,24 @@
                         if (entry.isIntersecting) {
                             if (video) {
                                 video.play().catch(() => { });
-                            } else if (ytPlayer) {
+                            } else if (ytPlayer && ytPlayer.contentWindow) {
                                 // Reproducir video de YouTube
-                                ytPlayer.contentWindow.postMessage('{"event":"command","func":"playVideo","args":""}', '*');
+                                try {
+                                    ytPlayer.contentWindow.postMessage('{"event":"command","func":"playVideo","args":""}', '*');
+                                } catch (e) {
+                                    console.warn('Error al reproducir YouTube:', e);
+                                }
                             }
                         } else {
                             if (video) {
                                 video.pause();
-                            } else if (ytPlayer) {
+                            } else if (ytPlayer && ytPlayer.contentWindow) {
                                 // Pausar video de YouTube
-                                ytPlayer.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', '*');
+                                try {
+                                    ytPlayer.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', '*');
+                                } catch (e) {
+                                    console.warn('Error al pausar YouTube:', e);
+                                }
                             }
                         }
                     });
