@@ -267,13 +267,13 @@
             position: absolute;
             top: -4px;
             right: 4px;
-            width: 20px;
-            height: 20px;
+            width: 22px;
+            height: 22px;
             border-radius: 50%;
-            background: #ef4444;
+            background: rgba(0, 0, 0, 0.6);
             color: white;
-            border: 2px solid #000;
-            font-size: 12px;
+            border: 1.5px solid rgba(255, 255, 255, 0.8);
+            font-size: 14px;
             font-weight: bold;
             display: none;
             align-items: center;
@@ -281,15 +281,18 @@
             cursor: pointer;
             z-index: 10;
             transition: all 0.2s;
+            opacity: 0;
         }
 
         .highlight-item:hover .highlight-delete-btn {
             display: flex;
+            opacity: 1;
+            background: rgba(239, 68, 68, 0.9);
         }
 
         .highlight-delete-btn:hover {
-            background: #dc2626;
-            transform: scale(1.1);
+            transform: scale(1.15);
+            background: rgba(239, 68, 68, 1) !important;
         }
 
         .highlight-title {
@@ -2125,7 +2128,8 @@
 
             <div class="form-group">
                 <label class="form-label">Nombre de usuario</label>
-                <input type="text" class="form-input" id="editUsername" disabled>
+                <input type="text" class="form-input" id="editUsername" placeholder="Tu nombre de usuario único" maxlength="30">
+                <div style="font-size:12px;color:#888;margin-top:4px;">Solo letras, números y guiones bajos. Mínimo 3 caracteres.</div>
             </div>
 
             <div class="form-group">
@@ -2166,22 +2170,47 @@
     <div class="modal" id="settingsModal">
         <div class="modal-content">
             <div class="modal-header">
-                <div class="modal-title">Configuración</div>
+                <div class="modal-title">Configuración de Cuenta</div>
                 <button class="modal-close" onclick="closeSettings()">×</button>
             </div>
 
             <div class="form-group">
-                <label class="form-label">Privacidad</label>
-                <select class="form-input" id="privacySelect">
-                    <option value="false">Perfil público</option>
-                    <option value="true">Perfil privado</option>
+                <label class="form-label">Privacidad del perfil</label>
+                <select class="form-input" id="privacySelect" onchange="updatePrivacy()">
+                    <option value="false">🌍 Perfil público</option>
+                    <option value="true">🔒 Perfil privado</option>
                 </select>
+                <small style="color: #888; display: block; margin-top: 6px;">Los perfiles privados solo son visibles para amigos</small>
             </div>
 
             <div class="form-group">
-                <button class="btn-secondary" style="width: 100%;" onclick="logout()">
-                    🚪 Cerrar sesión
+                <button class="btn-secondary" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;" onclick="changePassword()">
+                    🔑 Cambiar contraseña
                 </button>
+            </div>
+
+            <!-- <div class="form-group">
+                <button class="btn-secondary" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;" onclick="downloadMyData()">
+                    📥 Descargar mis datos
+                </button>
+            </div> -->
+
+            <div style="border-top: 1px solid #333; margin: 20px 0; padding-top: 20px;">
+                <div class="form-group">
+                    <button class="btn-secondary" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;" onclick="logout()">
+                        🚪 Cerrar sesión
+                    </button>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 0;">
+                    <button style="width: 100%; background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); padding: 12px; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px;" 
+                            onclick="deleteAccount()"
+                            onmouseover="this.style.background='rgba(239, 68, 68, 0.2)'; this.style.borderColor='#ef4444'"
+                            onmouseout="this.style.background='rgba(239, 68, 68, 0.1)'; this.style.borderColor='rgba(239, 68, 68, 0.3)'">
+                        🗑️ Eliminar cuenta
+                    </button>
+                    <small style="color: #ef4444; display: block; margin-top: 8px; text-align: center; font-size: 12px;">⚠️ Esta acción no se puede deshacer</small>
+                </div>
             </div>
         </div>
     </div>
@@ -2718,23 +2747,58 @@
 
         async function saveProfile() {
             const session = JSON.parse(localStorage.getItem('ek_user'));
+            const username = document.getElementById('editUsername').value.trim();
             const bio = document.getElementById('editBio').value;
             const website = document.getElementById('editWebsite').value;
             const location = document.getElementById('editLocation').value;
+
+            // Validar username
+            if (username !== currentUser.username) {
+                if (!username || username.length === 0) {
+                    showNotification('El nombre de usuario no puede estar vacío', 'error');
+                    return;
+                }
+                if (username.length < 3) {
+                    showNotification('El nombre de usuario debe tener al menos 3 caracteres', 'error');
+                    return;
+                }
+                if (!/^[a-zA-Z0-9_]+$/.test(username)) {
+                    showNotification('El nombre de usuario solo puede contener letras, números y guiones bajos', 'error');
+                    return;
+                }
+            }
 
             const headers = {
                 'Content-Type': 'application/json',
                 'Authorization': `Bearer ${session.token}`
             };
 
+            const updateData = { bio, website, location };
+            if (username && username !== currentUser.username) {
+                updateData.username = username;
+            }
+
             const res = await fetch('/api/profile/update', {
                 method: 'PUT',
                 headers,
-                body: JSON.stringify({ bio, website, location })
+                body: JSON.stringify(updateData)
             });
 
             if (res.ok) {
+                const data = await res.json();
                 closeEditProfile();
+                
+                // Si cambió el username, actualizar sesión y recargar
+                if (username && username !== currentUser.username) {
+                    showNotification('Perfil actualizado exitosamente. Recargando...', 'success');
+                    session.username = username;
+                    localStorage.setItem('ek_user', JSON.stringify(session));
+                    setTimeout(() => {
+                        window.location.href = '/profile';
+                    }, 1000);
+                    return;
+                }
+                
                 // Actualizar solo los campos editados
                 document.getElementById('bioText').innerText = bio || 'Agrega una biografía para que otros sepan más sobre ti...';
                 document.getElementById('bioText').style.color = bio ? 'white' : '#666';
@@ -2747,8 +2811,10 @@
                 if (location) {
                     bioLinks.innerHTML += `<div style="color:#888;margin-top:4px;">📍 ${location}</div>`;
                 }
+                showNotification('Perfil actualizado', 'success');
             } else {
-                alert('Error al actualizar perfil');
+                const error = await res.json();
+                showNotification(error.error || 'Error al actualizar perfil', 'error');
             }
         }
 
@@ -3530,28 +3596,44 @@
 
         // Delete Highlight Functions
         async function deleteHighlight(highlightId) {
+            console.log('🗑️ Attempting to delete highlight:', highlightId);
+            
             if (!confirm('¿Eliminar esta historia destacada?')) {
+                console.log('❌ User cancelled deletion');
                 return;
             }
 
             const session = JSON.parse(localStorage.getItem('ek_user'));
+            if (!session?.token) {
+                console.error('❌ No session token found');
+                showNotification('❌ Error: No estás autenticado');
+                return;
+            }
+
+            console.log('📡 DELETE request to:', `/api/profile/highlights/${highlightId}`);
+            
             try {
                 const res = await fetch(`/api/profile/highlights/${highlightId}`, {
                     method: 'DELETE',
                     headers: {
-                        'Authorization': `Bearer ${session.token}`
+                        'Authorization': `Bearer ${session.token}`,
+                        'Content-Type': 'application/json'
                     }
                 });
 
+                console.log('📥 Response status:', res.status);
+                const responseData = await res.json();
+                console.log('📥 Response data:', responseData);
+
                 if (res.ok) {
                     showNotification('✅ Historia destacada eliminada');
-                    await loadHighlights(session.username);
+                    await loadHighlights(currentProfileUsername);
                 } else {
-                    showNotification('❌ Error al eliminar');
+                    showNotification(`❌ Error: ${responseData.error || 'No se pudo eliminar'}`);
                 }
             } catch (e) {
-                console.error('Error deleting highlight:', e);
-                showNotification('❌ Error al eliminar');
+                console.error('💥 Error deleting highlight:', e);
+                showNotification('❌ Error de conexión');
             }
         }
 
@@ -3852,6 +3934,161 @@
             if (!confirm('¿Cerrar sesión?')) return;
             localStorage.removeItem('ek_user');
             window.location.href = '/login-page';
+        }
+
+        async function updatePrivacy() {
+            const session = JSON.parse(localStorage.getItem('ek_user'));
+            const isPrivate = document.getElementById('privacySelect').value === 'true';
+            
+            try {
+                const res = await fetch('/api/profile/privacy', {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${session.token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ private_account: isPrivate })
+                });
+
+                if (res.ok) {
+                    showNotification(isPrivate ? '🔒 Perfil ahora es privado' : '🌍 Perfil ahora es público');
+                    // Update current user data
+                    if (currentUser) {
+                        currentUser.private_account = isPrivate;
+                    }
+                } else {
+                    showNotification('❌ Error al actualizar privacidad');
+                }
+            } catch (e) {
+                console.error('Error updating privacy:', e);
+                showNotification('❌ Error de conexión');
+            }
+        }
+
+        async function changePassword() {
+            closeSettings();
+            
+            const currentPassword = prompt('Ingresa tu contraseña actual:');
+            if (!currentPassword) return;
+
+            const newPassword = prompt('Ingresa tu nueva contraseña (mínimo 6 caracteres):');
+            if (!newPassword || newPassword.length < 6) {
+                alert('❌ La contraseña debe tener al menos 6 caracteres');
+                return;
+            }
+
+            const confirmPassword = prompt('Confirma tu nueva contraseña:');
+            if (newPassword !== confirmPassword) {
+                alert('❌ Las contraseñas no coinciden');
+                return;
+            }
+
+            const session = JSON.parse(localStorage.getItem('ek_user'));
+
+            try {
+                const res = await fetch('/change-password', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${session.token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        current_password: currentPassword,
+                        new_password: newPassword
+                    })
+                });
+
+                const data = await res.json();
+
+                if (res.ok) {
+                    alert('✅ Contraseña actualizada correctamente');
+                } else {
+                    alert(`❌ ${data.error || 'Error al cambiar contraseña'}`);
+                }
+            } catch (e) {
+                console.error('Error changing password:', e);
+                alert('❌ Error de conexión');
+            }
+        }
+
+        async function downloadMyData() {
+            const session = JSON.parse(localStorage.getItem('ek_user'));
+            
+            if (!confirm('¿Descargar todos tus datos en formato JSON?\n\nIncluye: perfil, posts, comentarios, historias, etc.')) {
+                return;
+            }
+
+            showNotification('⏳ Preparando tus datos...');
+
+            try {
+                const res = await fetch('/api/profile/export-data', {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${session.token}`
+                    }
+                });
+
+                if (res.ok) {
+                    const blob = await res.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `mi_data_${session.username}_${Date.now()}.json`;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                    showNotification('✅ Datos descargados');
+                } else {
+                    showNotification('❌ Error al exportar datos');
+                }
+            } catch (e) {
+                console.error('Error downloading data:', e);
+                showNotification('❌ Error de conexión');
+            }
+        }
+
+        async function deleteAccount() {
+            closeSettings();
+            
+            if (!confirm('⚠️ ¿ELIMINAR TU CUENTA PERMANENTEMENTE?\n\nEsta acción:\n• Eliminará todos tus posts, comentarios e historias\n• Eliminará tu perfil y toda tu información\n• NO SE PUEDE DESHACER\n\n¿Estás absolutamente seguro?')) {
+                return;
+            }
+
+            const password = prompt('Para confirmar, ingresa tu contraseña:');
+            if (!password) return;
+
+            const finalConfirm = prompt('Escribe "ELIMINAR" en mayúsculas para confirmar:');
+            if (finalConfirm !== 'ELIMINAR') {
+                alert('Eliminación cancelada');
+                return;
+            }
+
+            const session = JSON.parse(localStorage.getItem('ek_user'));
+
+            try {
+                const res = await fetch('/delete-account', {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${session.token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ password: password })
+                });
+
+                const data = await res.json();
+
+                if (res.ok) {
+                    alert('✅ Cuenta eliminada. Serás redirigido...');
+                    localStorage.removeItem('ek_user');
+                    window.location.href = '/register-page';
+                } else {
+                    alert(`❌ ${data.error || 'Error al eliminar cuenta'}`);
+                }
+            } catch (e) {
+                console.error('Error deleting account:', e);
+                alert('❌ Error de conexión');
+            }
         }
 
         // Post Modal Functions

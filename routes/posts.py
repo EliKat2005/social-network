@@ -1209,6 +1209,27 @@ def update_profile():
     data = request.get_json() or {}
     
     update_fields = {}
+    
+    # Validar y actualizar username si se proporciona
+    if 'username' in data:
+        new_username = data['username'].strip()
+        if new_username != g.current_user.get('username'):
+            # Validar que no esté vacío
+            if not new_username or len(new_username) == 0:
+                return jsonify({'error': 'El nombre de usuario no puede estar vacío'}), 400
+            # Validar formato
+            if len(new_username) < 3:
+                return jsonify({'error': 'El nombre de usuario debe tener al menos 3 caracteres'}), 400
+            if not new_username.replace('_', '').isalnum():
+                return jsonify({'error': 'El nombre de usuario solo puede contener letras, números y guiones bajos'}), 400
+            
+            # Verificar si ya existe
+            existing = users_collection.find_one({'username': new_username})
+            if existing and str(existing['_id']) != str(g.current_user['_id']):
+                return jsonify({'error': 'Este nombre de usuario ya está en uso'}), 409
+            
+            update_fields['username'] = new_username
+    
     if 'bio' in data: update_fields['bio'] = data['bio']
     if 'website' in data: update_fields['website'] = data['website']
     if 'location' in data: update_fields['location'] = data['location']
@@ -1507,8 +1528,8 @@ def delete_highlight(story_id):
     posts_collection.update_one(
         {'_id': oid},
         {
-            '$set': {'is_highlighted': False},
-            '$unset': {'highlight_title': ''}
+            '$set': {'highlighted': False},
+            '$unset': {'highlight_title': '', 'is_highlighted': ''}
         }
     )
     

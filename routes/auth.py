@@ -8,7 +8,7 @@ import jwt
 import os
 from pydantic import ValidationError
 
-from database import get_users_collection
+from database import get_users_collection, get_posts_collection, get_comments_collection, get_messages_collection
 from utils.validation import RegisterModel
 
 auth_bp = Blueprint('auth', __name__)
@@ -154,3 +154,113 @@ def login():
         "streak": {"days": user.get('streak', {}).get('days', 0), "fire_color": fire_color(user.get('streak', {}).get('days', 0))},
         "inventory": user.get('inventory', {})
     }), 200
+
+
+@auth_bp.route('/change-password', methods=['POST'])
+def change_password():
+    """Change user password"""
+    from utils.auth import require_auth
+    from flask import g
+    from database import get_users_collection
+    
+    auth_result = require_auth()
+    if auth_result:
+        return auth_result
+    
+    data = request.get_json() or {}
+    current_password = data.get('current_password')
+    new_password = data.get('new_password')
+    
+    if not current_password or not new_password:
+        return jsonify({'error': 'Faltan datos requeridos'}), 400
+    
+    if len(new_password) < 6:
+        return jsonify({'error': 'La contraseña debe tener al menos 6 caracteres'}), 400
+    
+    users_collection = get_users_collection()
+    user = users_collection.find_one({'_id': g.current_user['_id']})
+    
+    if not user:
+        return jsonify({'error': 'Usuario no encontrado'}), 404
+    
+    # Verify current password
+    if not bcrypt.check_password_hash(user['password'], current_password):
+        return jsonify({'error': 'Contraseña actual incorrecta'}), 401
+    
+    # Hash new password
+    new_hashed = bcrypt.generate_password_hash(new_password).decode('utf-8')
+    
+    # Update password
+    users_collection.update_one(
+        {'_id': g.current_user['_id']},
+        {'$set': {'password': new_hashed}}
+    )
+    
+    return jsonify({'message': 'Contraseña actualizada correctamente'}), 200
+
+
+@auth_bp.route('/delete-account', methods=['DELETE'])
+def delete_account():
+    """Delete user account and all associated data"""
+    from utils.auth import require_auth
+    from flask import g
+    from database import get_users_collection, get_posts_collection, get_comments_collection
+    from bson import ObjectId
+    
+    auth_result = require_auth()
+    if auth_result:
+        return auth_result
+    
+    data = request.get_json() or {}
+    password = data.get('password')
+    
+    if not password:
+        return jsonify({'error': 'Contraseña requerida'}), 400
+    
+    users_collection = get_users_collection()
+    posts_collection = get_posts_collection()
+    comments_collection = get_comments_collection()
+    
+    user = users_collection.find_one({'_id': g.current_user['_id']})
+    
+    if not user:
+        return jsonify({'error': 'Usuario no encontrado'}), 404
+    
+    # Verify password
+    if not bcrypt.check_password_hash(user['password'], password):
+        return jsonify({'error': 'Contraseña incorrecta'}), 401
+    
+    user_id = g.current_user['_id']
+    
+    # Delete all user's posts (including stories)
+    posts_collection.delete_many({'user_id': user_id})
+    
+    # Delete all user's comments
+    comments_collection.delete_many({'user_id': user_id})
+    
+    # Delete all messages involving this user
+    messages_collection = get_messages_collection()
+    if messages_collection is not None:
+        messages_collection.delete_many({
+            '$or': [
+                {'from_id': user_id},
+                {'to_id': user_id}
+            ]
+        })
+    
+    # Remove user from followers/following lists
+    users_collection.update_many(
+        {},
+        {
+            '$pull': {
+                'followers': user_id,
+                'following': user_id,
+                'friends': user_id
+            }
+        }
+    )
+    
+    # Delete the user account
+    users_collection.delete_one({'_id': user_id})
+    
+    return jsonify({'message': 'Cuenta eliminada exitosamente'}), 200
