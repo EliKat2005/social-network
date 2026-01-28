@@ -2855,6 +2855,16 @@
 
         // Tab Switching with Data Loading
         function switchTab(tab) {
+            // Check if viewing own profile
+            const session = JSON.parse(localStorage.getItem('ek_user'));
+            const isOwnProfile = session?.username === currentProfileUsername;
+
+            // If trying to access saved tab on another user's profile, redirect to own saved
+            if (tab === 'saved' && !isOwnProfile) {
+                window.location.href = '/profile?tab=saved';
+                return;
+            }
+
             // Update tab UI
             document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
             document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
@@ -2872,7 +2882,17 @@
         // Load Saved Posts
         async function loadSavedPosts() {
             const session = JSON.parse(localStorage.getItem('ek_user'));
-            if (!session) return;
+            if (!session) {
+                window.location.href = '/login';
+                return;
+            }
+
+            // Verify viewing own profile
+            const isOwnProfile = session.username === currentProfileUsername;
+            if (!isOwnProfile) {
+                window.location.href = '/profile?tab=saved';
+                return;
+            }
 
             const grid = document.getElementById('postsGrid');
             grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:#666;">Cargando...</div>';
@@ -2896,20 +2916,25 @@
                         return;
                     }
 
-                    grid.innerHTML = posts.map(p => {
-                        const thumb = p.video || p.thumbnail || p.image_url || '';
-                        const likes = p.likes?.length || 0;
-                        const comments = p.comments?.length || 0;
+                    grid.innerHTML = posts.map((p, index) => {
+                        const videoSrc = p.video || p.thumbnail || p.image_url || p.video_url || p.media_url || '';
+                        const likesCount = Array.isArray(p.likes) ? p.likes.length : (p.likes || 0);
+                        const commentsCount = Array.isArray(p.comments) ? p.comments.length : (p.comments || 0);
+                        const postId = p._id || p.id;
+                        
                         return `
-                                <div class="grid-item" style="background:#1a1a1a;cursor:pointer;" onclick="window.location.href='/?post=${p.id || p._id}'">
-                                    <video src="${p.video || thumb}" style="width:100%;height:100%;object-fit:cover;" muted></video>
+                                <div class="grid-item" style="background:#1a1a1a;cursor:pointer;" onclick="openPostModal(currentPosts[${index}])" data-post-id="${postId}">
+                                    <video src="${videoSrc}" style="width:100%;height:100%;object-fit:cover;" muted></video>
                                     <div class="grid-item-overlay">
-                                        <span class="grid-stat">❤️ ${likes}</span>
-                                        <span class="grid-stat">💬 ${comments}</span>
+                                        <span class="grid-stat">❤️ ${likesCount}</span>
+                                        <span class="grid-stat">💬 ${commentsCount}</span>
                                     </div>
                                 </div>
                             `;
                     }).join('');
+                    
+                    // Store posts for modal access
+                    currentPosts = posts;
                 } else {
                     grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:#f44336;">Error al cargar posts guardados</div>';
                 }
@@ -2946,20 +2971,25 @@
                         return;
                     }
 
-                    grid.innerHTML = posts.map(p => {
-                        const thumb = p.video || p.thumbnail || p.image_url || '';
-                        const likes = p.likes?.length || 0;
-                        const comments = p.comments?.length || 0;
+                    grid.innerHTML = posts.map((p, index) => {
+                        const videoSrc = p.video || p.thumbnail || p.image_url || p.video_url || p.media_url || '';
+                        const likesCount = Array.isArray(p.likes) ? p.likes.length : (p.likes || 0);
+                        const commentsCount = Array.isArray(p.comments) ? p.comments.length : (p.comments || 0);
+                        const postId = p._id || p.id;
+                        
                         return `
-                                <div class="grid-item" style="background:#1a1a1a;cursor:pointer;" onclick="window.location.href='/?post=${p.id || p._id}'">
-                                    <video src="${p.video || thumb}" style="width:100%;height:100%;object-fit:cover;" muted></video>
+                                <div class="grid-item" style="background:#1a1a1a;cursor:pointer;" onclick="openPostModal(currentPosts[${index}])" data-post-id="${postId}">
+                                    <video src="${videoSrc}" style="width:100%;height:100%;object-fit:cover;" muted></video>
                                     <div class="grid-item-overlay">
-                                        <span class="grid-stat">❤️ ${likes}</span>
-                                        <span class="grid-stat">💬 ${comments}</span>
+                                        <span class="grid-stat">❤️ ${likesCount}</span>
+                                        <span class="grid-stat">💬 ${commentsCount}</span>
                                     </div>
                                 </div>
                             `;
                     }).join('');
+                    
+                    // Store posts for modal access
+                    currentPosts = posts;
                 } else {
                     grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:#f44336;">Error al cargar posts etiquetados</div>';
                 }
@@ -4096,7 +4126,14 @@
         // Initialize
         const urlParams = new URLSearchParams(window.location.search);
         const usernameParam = urlParams.get('user');
-        loadProfile(usernameParam);
+        const tabParam = urlParams.get('tab');
+        
+        loadProfile(usernameParam).then(() => {
+            // After profile loads, switch to requested tab if specified
+            if (tabParam && ['posts', 'saved', 'tagged'].includes(tabParam)) {
+                switchTab(tabParam);
+            }
+        });
 
         // Messages Functions
         let currentChatUsername = null;

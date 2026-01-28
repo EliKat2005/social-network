@@ -430,3 +430,46 @@ def upload_cover():
     
     # TODO: Implement file upload with storage service
     return jsonify({"success": True, "message": "Portada guardada (función en desarrollo)"}), 200
+
+
+@social_bp.route('/search/users', methods=['GET'])
+@require_auth
+def search_users():
+    """Search users by username or name (excluding private profiles)"""
+    users_collection = get_users_collection()
+    
+    query = request.args.get('q', '').strip()
+    if not query or len(query) < 2:
+        return jsonify([]), 200
+    
+    # Buscar usuarios que NO sean privados y coincidan con username o nombre
+    # Case insensitive search
+    search_filter = {
+        '$and': [
+            {'$or': [
+                {'is_private': {'$ne': True}},
+                {'is_private': {'$exists': False}}
+            ]},
+            {'$or': [
+                {'username': {'$regex': query, '$options': 'i'}},
+                {'nombre': {'$regex': query, '$options': 'i'}}
+            ]}
+        ]
+    }
+    
+    users = list(users_collection.find(
+        search_filter,
+        {
+            'username': 1,
+            'nombre': 1,
+            'reputation': 1,
+            'avatar': 1,
+            'bio': 1
+        }
+    ).limit(20))
+    
+    # Convert ObjectId to string
+    for user in users:
+        user['_id'] = str(user['_id'])
+    
+    return jsonify(users), 200
