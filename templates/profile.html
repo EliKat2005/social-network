@@ -2399,6 +2399,8 @@
                     }
 
                     grid.innerHTML = '';
+                    const isOwnProfile = session?.username === username;
+                    
                     posts.forEach((p, index) => {
                         const lockedHtml = p.locked ? (`
                                 <div class="locked-overlay" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;background:rgba(0,0,0,0.6);">
@@ -2424,14 +2426,25 @@
                                     <span class="grid-stat">💬 ${commentsCount}</span>
                                 </div>
                             ` : '';
+                        
+                        // Delete button only for own profile
+                        const deleteBtn = isOwnProfile ? `
+                            <button class="post-delete-btn" onclick="event.stopPropagation(); deletePost('${p.id}')" 
+                                    style="position:absolute;top:8px;right:8px;background:rgba(244,67,54,0.9);color:white;border:none;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;z-index:10;transition:all 0.2s;box-shadow:0 2px 8px rgba(0,0,0,0.3);" 
+                                    onmouseover="this.style.background='#f44336';this.style.transform='scale(1.1)'" 
+                                    onmouseout="this.style.background='rgba(244,67,54,0.9)';this.style.transform='scale(1)'">
+                                🗑️
+                            </button>
+                        ` : '';
 
                         const gridItem = document.createElement('div');
                         gridItem.className = 'grid-item';
-                        gridItem.style.cssText = 'background:#1a1a1a;cursor:pointer;';
+                        gridItem.style.cssText = 'background:#1a1a1a;cursor:pointer;position:relative;';
                         gridItem.innerHTML = `
                             <video src="${mediaUrl}" style="width:100%;height:100%;object-fit:cover;" muted></video>
                             ${overlayStats}
                             ${lockedHtml}
+                            ${deleteBtn}
                         `;
                         
                         // Only open modal for unlocked posts
@@ -2622,6 +2635,36 @@
             } else {
                 const data = await res.json();
                 alert(data.error || 'Error al usar lifesaver');
+            }
+        }
+
+        async function deletePost(postId) {
+            if (!confirm('¿Estás seguro de que quieres eliminar este post? Esta acción no se puede deshacer.')) {
+                return;
+            }
+
+            const session = JSON.parse(localStorage.getItem('ek_user'));
+            if (!session) return;
+
+            try {
+                const res = await fetch(`/api/posts/${postId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${session.token}`
+                    }
+                });
+
+                if (res.ok) {
+                    // Recargar posts después de eliminar
+                    await loadPosts(currentProfileUsername);
+                    showNotification('✅ Post eliminado exitosamente');
+                } else {
+                    const data = await res.json();
+                    showNotification('❌ Error al eliminar post: ' + (data.error || 'Error desconocido'));
+                }
+            } catch (e) {
+                console.error('Error deleting post:', e);
+                showNotification('❌ Error al eliminar post');
             }
         }
 
