@@ -10,9 +10,11 @@ def register_blueprints(app):
     from routes.social import social_bp
     from routes.gamification import gamification_bp
     from routes.views import views_bp
+    from routes.messages import messages_bp
     
     app.register_blueprint(auth_bp)
     app.register_blueprint(posts_bp, url_prefix='/api')
     app.register_blueprint(social_bp, url_prefix='/api/social')
     app.register_blueprint(gamification_bp, url_prefix='/api/gamification')
+    app.register_blueprint(messages_bp, url_prefix='/api')
     app.register_blueprint(views_bp)

@@ -259,7 +259,51 @@
             cursor: pointer;
             width: 72px;
             flex-shrink: 0;
-            /* Prevent shrinking */
+            position: relative;
+            /* For delete button positioning */
+        }
+
+        .highlight-delete-btn {
+            position: absolute;
+            top: -4px;
+            right: 4px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #ef4444;
+            color: white;
+            border: 2px solid #000;
+            font-size: 12px;
+            font-weight: bold;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 10;
+            transition: all 0.2s;
+        }
+
+        .highlight-item:hover .highlight-delete-btn {
+            display: flex;
+        }
+
+        .highlight-delete-btn:hover {
+            background: #dc2626;
+            transform: scale(1.1);
+        }
+
+        .highlight-title {
+            cursor: text;
+            user-select: none;
+        }
+
+        .highlight-title.editing {
+            background: #1a1a1a;
+            padding: 4px 8px;
+            border-radius: 4px;
+            border: 1px solid #667eea;
+            outline: none;
+            user-select: text;
         }
 
         /* Outer ring container */
@@ -1182,6 +1226,58 @@
             font-size: 16px;
         }
 
+        .story-actions {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 12px;
+            z-index: 10001;
+        }
+
+        .story-action-btn {
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 24px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            transition: all 0.2s;
+        }
+
+        .story-action-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.5);
+            transform: scale(1.05);
+        }
+
+        .story-action-btn.highlighted {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-color: #667eea;
+        }
+
+        .story-action-btn.delete {
+            background: rgba(239, 68, 68, 0.3);
+            border-color: #ef4444;
+        }
+
+        .story-action-btn.delete:hover {
+            background: rgba(239, 68, 68, 0.5);
+        }
+
+        /* Drag and Drop Highlights */
+        .highlight-item.dragging {
+            opacity: 0.5;
+        }
+
+        .highlight-item.drag-over {
+            transform: scale(1.1);
+        }
+
         @media (max-width: 768px) {
             .story-content-wrapper {
                 max-width: 100%;
@@ -1375,6 +1471,269 @@
                 max-width: none;
                 border-radius: 0;
                 max-height: 70vh;
+            }
+        }
+
+        /* Messages Modal */
+        .messages-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 10000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .messages-modal.open {
+            display: flex;
+        }
+
+        .messages-container {
+            background: #0a0a0a;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 900px;
+            height: 80vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        .conversations-list {
+            width: 300px;
+            border-right: 1px solid #262626;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .conversations-header {
+            padding: 20px;
+            border-bottom: 1px solid #262626;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .conversations-title {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .close-messages-btn {
+            background: none;
+            border: none;
+            color: #888;
+            font-size: 28px;
+            cursor: pointer;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+        }
+
+        .conversations-body {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .conversation-item {
+            padding: 16px 20px;
+            border-bottom: 1px solid #262626;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .conversation-item:hover {
+            background: #121212;
+        }
+
+        .conversation-item.active {
+            background: #1a1a1a;
+        }
+
+        .conversation-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .conversation-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .conversation-username {
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .conversation-last-msg {
+            font-size: 13px;
+            color: #888;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .conversation-unread {
+            background: #667eea;
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .chat-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            padding: 20px;
+            border-bottom: 1px solid #262626;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .chat-header-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .chat-header-username {
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .message {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            word-wrap: break-word;
+        }
+
+        .message.mine {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .message.theirs {
+            align-self: flex-start;
+            background: #1a1a1a;
+            color: #e8e8e8;
+        }
+
+        .message-time {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-top: 4px;
+        }
+
+        .chat-input-container {
+            padding: 16px 20px;
+            border-top: 1px solid #262626;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .chat-input {
+            flex: 1;
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 24px;
+            padding: 12px 20px;
+            color: white;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .chat-send-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s;
+        }
+
+        .chat-send-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .chat-empty {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            color: #666;
+        }
+
+        .chat-empty-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 768px) {
+            .messages-container {
+                width: 100%;
+                height: 100vh;
+                border-radius: 0;
+            }
+
+            .conversations-list {
+                width: 100%;
+            }
+
+            .conversations-list.has-active {
+                display: none;
+            }
+
+            .chat-section {
+                display: none;
+            }
+
+            .chat-section.active {
+                display: flex;
             }
         }
     </style>
@@ -1612,6 +1971,14 @@
         </div>
         <div class="story-content-wrapper" id="storyContentWrapper"></div>
         <div class="story-text-overlay" id="storyTextOverlay" style="display:none;"></div>
+        <div class="story-actions" id="storyActions" style="display:none;">
+            <button class="story-action-btn" id="highlightToggleBtn" onclick="toggleCurrentStoryHighlight()">
+                ⭐ Destacar
+            </button>
+            <button class="story-action-btn delete" id="deleteStoryBtn" onclick="deleteCurrentStory()" style="display:none;">
+                🗑️ Eliminar
+            </button>
+        </div>
         <div class="story-nav-area story-nav-prev" onclick="previousStory()"></div>
         <div class="story-nav-area story-nav-next" onclick="nextStory()"></div>
     </div>
@@ -2390,15 +2757,27 @@
 
                     if (highlights.length > 0) {
                         highlightsSection.style.display = 'block';
-                        highlightsList.innerHTML = highlights.map(h => `
-                                <div class="highlight-item" onclick="viewHighlight('${h._id || h.id}')">
-                                    <div class="highlight-circle">
+                        highlightsList.innerHTML = highlights.map((h, index) => `
+                                <div class="highlight-item" 
+                                     data-highlight-id="${h._id || h.id}"
+                                     data-index="${index}"
+                                     draggable="true"
+                                     ondragstart="handleHighlightDragStart(event)"
+                                     ondragover="handleHighlightDragOver(event)"
+                                     ondrop="handleHighlightDrop(event)"
+                                     ondragend="handleHighlightDragEnd(event)"
+                                     ondragenter="handleHighlightDragEnter(event)"
+                                     ondragleave="handleHighlightDragLeave(event)">
+                                    ${isOwnProfile ? `<button class="highlight-delete-btn" onclick="event.stopPropagation(); deleteHighlight('${h._id || h.id}')">×</button>` : ''}
+                                    <div class="highlight-circle" onclick="viewHighlight('${h._id || h.id}')">
                                         <div class="highlight-inner">
                                             <img src="${h.media_url || 'data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27100%27 height=%27100%27%3E%3Crect fill=%27%23333%27 width=%27100%27 height=%27100%27/%3E%3C/svg%3E'}" 
                                                  style="width:100%;height:100%;object-fit:cover;">
                                         </div>
                                     </div>
-                                    <div class="highlight-label">${h.highlight_title || 'Destacado'}</div>
+                                    <div class="highlight-label highlight-title" 
+                                         ${isOwnProfile ? `ondblclick="event.stopPropagation(); editHighlightTitle(this, '${h._id || h.id}')" onblur="saveHighlightTitle(this, '${h._id || h.id}')" onkeypress="if(event.key === 'Enter'){ event.preventDefault(); this.blur(); }"` : `onclick="viewHighlight('${h._id || h.id}')"`}
+                                    >${h.highlight_title || 'Destacado'}</div>
                                 </div>
                             `).join('');
                     } else {
@@ -2533,6 +2912,33 @@
                 textOverlay.style.display = 'none';
             }
 
+            // Show highlight button and delete button only for own stories
+            const session = JSON.parse(localStorage.getItem('ek_user'));
+            const storyActions = document.getElementById('storyActions');
+            const highlightBtn = document.getElementById('highlightToggleBtn');
+            const deleteBtn = document.getElementById('deleteStoryBtn');
+            
+            if (session && story.author === session.username) {
+                storyActions.style.display = 'flex';
+                const isHighlighted = story.highlighted || false;
+                
+                // Update highlight button
+                if (!isHighlighted) {
+                    highlightBtn.style.display = 'block';
+                    highlightBtn.textContent = '⭐ Destacar';
+                    highlightBtn.classList.remove('highlighted');
+                } else {
+                    highlightBtn.style.display = 'none';
+                }
+                
+                // Always show delete button for own stories
+                deleteBtn.style.display = 'block';
+            } else {
+                storyActions.style.display = 'none';
+                highlightBtn.style.display = 'none';
+                deleteBtn.style.display = 'none';
+            }
+
             // Start progress animation
             startStoryProgress();
         }
@@ -2612,11 +3018,51 @@
 
                 if (res.ok) {
                     const data = await res.json();
-                    alert(data.highlighted ? '✨ Agregado a destacados' : '❌ Removido de destacados');
+                    showNotification(data.highlighted ? '✨ Agregado a destacados' : '❌ Removido de destacados');
                     loadHighlights(session.username);
                 }
             } catch (e) {
                 console.error('Error toggling highlight:', e);
+            }
+        }
+
+        async function toggleCurrentStoryHighlight() {
+            if (currentStoryIndex < 0 || currentStoryIndex >= currentStories.length) return;
+            
+            const story = currentStories[currentStoryIndex];
+            const storyId = story._id || story.id;
+            
+            const session = JSON.parse(localStorage.getItem('ek_user'));
+            try {
+                const res = await fetch(`/api/stories/${storyId}/highlight`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${session.token}` }
+                });
+
+                if (res.ok) {
+                    const data = await res.json();
+                    story.highlighted = data.highlighted;
+                    
+                    // Update button
+                    const highlightBtn = document.getElementById('highlightToggleBtn');
+                    highlightBtn.textContent = data.highlighted ? '⭐ Destacada' : '⭐ Destacar';
+                    highlightBtn.classList.toggle('highlighted', data.highlighted);
+                    
+                    showNotification(data.highlighted ? '✨ Agregado a destacados' : '❌ Removido de destacados');
+                    
+                    // Reload highlights
+                    await loadHighlights(session.username);
+                    
+                    // If highlighted, close viewer and show message
+                    if (data.highlighted) {
+                        setTimeout(() => {
+                            closeStoryViewer();
+                        }, 1000);
+                    }
+                }
+            } catch (e) {
+                console.error('Error toggling highlight:', e);
+                showNotification('❌ Error al destacar historia');
             }
         }
 
@@ -2629,7 +3075,225 @@
                 currentStoryIndex = 0;
                 openStoryViewer();
             } else if (currentProfileUsername === session.username) {
-                alert('No tienes historias activas. Crea una nueva historia usando el botón "+ Nuevo"');
+                showNotification('No tienes historias activas');
+            }
+        }
+
+        // Drag & Drop for Highlights Reordering
+        let draggedHighlightElement = null;
+        let draggedHighlightId = null;
+
+        function handleHighlightDragStart(event) {
+            draggedHighlightElement = event.target.closest('.highlight-item');
+            draggedHighlightId = draggedHighlightElement.dataset.highlightId;
+            draggedHighlightElement.classList.add('dragging');
+            event.dataTransfer.effectAllowed = 'move';
+            event.dataTransfer.setData('text/html', draggedHighlightElement.innerHTML);
+        }
+
+        function handleHighlightDragOver(event) {
+            if (event.preventDefault) {
+                event.preventDefault();
+            }
+            event.dataTransfer.dropEffect = 'move';
+            return false;
+        }
+
+        function handleHighlightDragEnter(event) {
+            const target = event.target.closest('.highlight-item');
+            if (target && target !== draggedHighlightElement) {
+                target.classList.add('drag-over');
+            }
+        }
+
+        function handleHighlightDragLeave(event) {
+            const target = event.target.closest('.highlight-item');
+            if (target) {
+                target.classList.remove('drag-over');
+            }
+        }
+
+        function handleHighlightDrop(event) {
+            if (event.stopPropagation) {
+                event.stopPropagation();
+            }
+            event.preventDefault();
+
+            const dropTarget = event.target.closest('.highlight-item');
+            if (!dropTarget || dropTarget === draggedHighlightElement) {
+                return false;
+            }
+
+            // Get all highlight items
+            const highlightsList = document.getElementById('highlightsList');
+            const allItems = Array.from(highlightsList.querySelectorAll('.highlight-item'));
+            
+            // Get positions
+            const draggedIndex = allItems.indexOf(draggedHighlightElement);
+            const dropIndex = allItems.indexOf(dropTarget);
+
+            // Reorder in DOM
+            if (draggedIndex < dropIndex) {
+                dropTarget.parentNode.insertBefore(draggedHighlightElement, dropTarget.nextSibling);
+            } else {
+                dropTarget.parentNode.insertBefore(draggedHighlightElement, dropTarget);
+            }
+
+            // Update backend
+            const newOrder = Array.from(highlightsList.querySelectorAll('.highlight-item'))
+                .map(item => item.dataset.highlightId);
+            
+            saveHighlightsOrder(newOrder);
+
+            return false;
+        }
+
+        function handleHighlightDragEnd(event) {
+            const allItems = document.querySelectorAll('.highlight-item');
+            allItems.forEach(item => {
+                item.classList.remove('dragging', 'drag-over');
+            });
+        }
+
+        async function saveHighlightsOrder(highlightIds) {
+            const session = JSON.parse(localStorage.getItem('ek_user'));
+            try {
+                const res = await fetch('/api/profile/highlights/reorder', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${session.token}`
+                    },
+                    body: JSON.stringify({ order: highlightIds })
+                });
+
+                if (res.ok) {
+                    showNotification('✅ Orden actualizado');
+                } else {
+                    showNotification('❌ Error al actualizar orden');
+                    // Reload to restore original order
+                    await loadHighlights(session.username);
+                }
+            } catch (e) {
+                console.error('Error saving highlights order:', e);
+                showNotification('❌ Error al actualizar orden');
+                await loadHighlights(session.username);
+            }
+        }
+
+        // Delete Highlight Functions
+        async function deleteHighlight(highlightId) {
+            if (!confirm('¿Eliminar esta historia destacada?')) {
+                return;
+            }
+
+            const session = JSON.parse(localStorage.getItem('ek_user'));
+            try {
+                const res = await fetch(`/api/profile/highlights/${highlightId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${session.token}`
+                    }
+                });
+
+                if (res.ok) {
+                    showNotification('✅ Historia destacada eliminada');
+                    await loadHighlights(session.username);
+                } else {
+                    showNotification('❌ Error al eliminar');
+                }
+            } catch (e) {
+                console.error('Error deleting highlight:', e);
+                showNotification('❌ Error al eliminar');
+            }
+        }
+
+        function editHighlightTitle(element, highlightId) {
+            element.setAttribute('contenteditable', 'true');
+            element.classList.add('editing');
+            element.focus();
+            // Select all text
+            const range = document.createRange();
+            range.selectNodeContents(element);
+            const sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+        }
+
+        async function saveHighlightTitle(element, highlightId) {
+            element.setAttribute('contenteditable', 'false');
+            element.classList.remove('editing');
+            const newTitle = element.textContent.trim();
+            
+            if (!newTitle || newTitle.length > 50) {
+                showNotification('❌ El título debe tener entre 1 y 50 caracteres');
+                await loadHighlights(JSON.parse(localStorage.getItem('ek_user')).username);
+                return;
+            }
+
+            const session = JSON.parse(localStorage.getItem('ek_user'));
+            try {
+                const res = await fetch(`/api/profile/highlights/${highlightId}/title`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${session.token}`
+                    },
+                    body: JSON.stringify({ title: newTitle })
+                });
+
+                if (res.ok) {
+                    showNotification('✅ Título actualizado');
+                } else {
+                    showNotification('❌ Error al actualizar título');
+                    await loadHighlights(session.username);
+                }
+            } catch (e) {
+                console.error('Error updating title:', e);
+                showNotification('❌ Error al actualizar título');
+                await loadHighlights(session.username);
+            }
+        }
+
+        async function deleteCurrentStory() {
+            const story = currentStories[currentStoryIndex];
+            if (!story) return;
+
+            if (!confirm('¿Eliminar esta historia?')) {
+                return;
+            }
+
+            const session = JSON.parse(localStorage.getItem('ek_user'));
+            try {
+                const res = await fetch(`/api/stories/${story._id || story.id}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${session.token}`
+                    }
+                });
+
+                if (res.ok) {
+                    showNotification('✅ Historia eliminada');
+                    // Remove from current stories array
+                    currentStories.splice(currentStoryIndex, 1);
+                    
+                    if (currentStories.length === 0) {
+                        closeStoryViewer();
+                        await loadStories();
+                        await loadHighlights(session.username);
+                    } else {
+                        // Adjust index if necessary
+                        if (currentStoryIndex >= currentStories.length) {
+                            currentStoryIndex = currentStories.length - 1;
+                        }
+                        displayCurrentStory();
+                    }
+                } else {
+                    showNotification('❌ Error al eliminar historia');
+                }
+            } catch (e) {
+                console.error('Error deleting story:', e);
+                showNotification('❌ Error al eliminar historia');
             }
         }
 
@@ -2828,7 +3492,9 @@
         }
 
         function sendMessage() {
-            alert('Función de mensajería en desarrollo');
+            if (currentProfileUsername) {
+                openMessagesModal(currentProfileUsername);
+            }
         }
 
         function createPost() {
@@ -3158,6 +3824,185 @@
         const urlParams = new URLSearchParams(window.location.search);
         const usernameParam = urlParams.get('user');
         loadProfile(usernameParam);
+
+        // Messages Functions
+        let currentChatUsername = null;
+        let messagesRefreshInterval = null;
+
+        async function openMessagesModal(username = null) {
+            const modal = document.getElementById('messagesModal');
+            modal.classList.add('open');
+            document.body.style.overflow = 'hidden';
+            
+            await loadConversations();
+            
+            if (username) {
+                await openChat(username);
+            }
+            
+            // Auto-refresh messages every 3 seconds
+            messagesRefreshInterval = setInterval(() => {
+                if (currentChatUsername) {
+                    loadChatMessages(currentChatUsername, false);
+                }
+            }, 3000);
+        }
+
+        function closeMessagesModal() {
+            const modal = document.getElementById('messagesModal');
+            modal.classList.remove('open');
+            document.body.style.overflow = 'auto';
+            currentChatUsername = null;
+            
+            if (messagesRefreshInterval) {
+                clearInterval(messagesRefreshInterval);
+                messagesRefreshInterval = null;
+            }
+        }
+
+        async function loadConversations() {
+            const session = JSON.parse(localStorage.getItem('ek_user'));
+            if (!session) return;
+            
+            try {
+                const res = await fetch('/api/messages/conversations', {
+                    headers: { 'Authorization': `Bearer ${session.token}` }
+                });
+                
+                if (res.ok) {
+                    const conversations = await res.json();
+                    const container = document.getElementById('conversationsBody');
+                    
+                    if (conversations.length === 0) {
+                        container.innerHTML = `
+                            <div style="padding:40px 20px;text-align:center;color:#666;">
+                                <div style="font-size:48px;margin-bottom:12px;">💬</div>
+                                <div>No hay conversaciones</div>
+                            </div>
+                        `;
+                        return;
+                    }
+                    
+                    container.innerHTML = conversations.map(conv => {
+                        const avatar = conv.username ? conv.username[0].toUpperCase() : '?';
+                        const unreadBadge = conv.unread_count > 0 ? 
+                            `<div class="conversation-unread">${conv.unread_count}</div>` : '';
+                        
+                        return `
+                            <div class="conversation-item" onclick="openChat('${conv.username}')">
+                                <div class="conversation-avatar">${avatar}</div>
+                                <div class="conversation-info">
+                                    <div class="conversation-username">${conv.username}</div>
+                                    <div class="conversation-last-msg">
+                                        ${conv.is_sender ? 'Tú: ' : ''}${conv.last_message}
+                                    </div>
+                                </div>
+                                ${unreadBadge}
+                            </div>
+                        `;
+                    }).join('');
+                }
+            } catch (e) {
+                console.error('Error loading conversations:', e);
+            }
+        }
+
+        async function openChat(username) {
+            currentChatUsername = username;
+            
+            // Update UI
+            const chatEmpty = document.getElementById('chatEmpty');
+            const chatActive = document.getElementById('chatActive');
+            chatEmpty.style.display = 'none';
+            chatActive.style.display = 'flex';
+            
+            // Update header
+            const avatar = username[0].toUpperCase();
+            document.getElementById('chatAvatar').textContent = avatar;
+            document.getElementById('chatUsername').textContent = username;
+            
+            // Mark conversation as active
+            document.querySelectorAll('.conversation-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Load messages
+            await loadChatMessages(username, true);
+        }
+
+        async function loadChatMessages(username, scrollToBottom = true) {
+            const session = JSON.parse(localStorage.getItem('ek_user'));
+            if (!session) return;
+            
+            try {
+                const res = await fetch(`/api/messages/${username}`, {
+                    headers: { 'Authorization': `Bearer ${session.token}` }
+                });
+                
+                if (res.ok) {
+                    const messages = await res.json();
+                    const container = document.getElementById('chatMessages');
+                    
+                    const previousScrollHeight = container.scrollHeight;
+                    const wasAtBottom = container.scrollHeight - container.scrollTop - container.clientHeight < 50;
+                    
+                    container.innerHTML = messages.map(msg => {
+                        const time = new Date(msg.created_at).toLocaleTimeString('es-ES', {
+                            hour: '2-digit',
+                            minute: '2-digit'
+                        });
+                        
+                        return `
+                            <div class="message ${msg.is_mine ? 'mine' : 'theirs'}">
+                                <div>${msg.text}</div>
+                                <div class="message-time">${time}</div>
+                            </div>
+                        `;
+                    }).join('');
+                    
+                    // Scroll to bottom only if was already at bottom or first load
+                    if (scrollToBottom || wasAtBottom) {
+                        container.scrollTop = container.scrollHeight;
+                    }
+                }
+            } catch (e) {
+                console.error('Error loading messages:', e);
+            }
+        }
+
+        async function sendChatMessage() {
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+            
+            if (!text || !currentChatUsername) return;
+            
+            const session = JSON.parse(localStorage.getItem('ek_user'));
+            if (!session) return;
+            
+            try {
+                const res = await fetch(`/api/messages/${currentChatUsername}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${session.token}`
+                    },
+                    body: JSON.stringify({ text })
+                });
+                
+                if (res.ok) {
+                    input.value = '';
+                    await loadChatMessages(currentChatUsername, true);
+                    await loadConversations();
+                } else {
+                    const data = await res.json();
+                    if (data.error === 'cannot_message_user') {
+                        showNotification('❌ No puedes enviar mensajes a este usuario');
+                    }
+                }
+            } catch (e) {
+                console.error('Error sending message:', e);
+            }
+        }
     </script>
 
     <!-- Followers/Following Modal (at body level for proper positioning) -->
@@ -3224,6 +4069,44 @@
                     <button class="comment-post-btn" onclick="addModalComment()" id="modalCommentPostBtn">
                         Publicar
                     </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Messages Modal -->
+    <div class="messages-modal" id="messagesModal">
+        <div class="messages-container">
+            <div class="conversations-list" id="conversationsList">
+                <div class="conversations-header">
+                    <div class="conversations-title">💬 Mensajes</div>
+                    <button class="close-messages-btn" onclick="closeMessagesModal()">×</button>
+                </div>
+                <div class="conversations-body" id="conversationsBody">
+                    <!-- Conversations will be loaded here -->
+                </div>
+            </div>
+            <div class="chat-section" id="chatSection">
+                <div class="chat-empty" id="chatEmpty">
+                    <div class="chat-empty-icon">💬</div>
+                    <div>Selecciona una conversación</div>
+                </div>
+                <div id="chatActive" style="display:none; flex:1; display:flex; flex-direction:column;">
+                    <div class="chat-header">
+                        <div class="chat-header-avatar" id="chatAvatar">👤</div>
+                        <div class="chat-header-username" id="chatUsername">Usuario</div>
+                    </div>
+                    <div class="chat-messages" id="chatMessages">
+                        <!-- Messages will be loaded here -->
+                    </div>
+                    <div class="chat-input-container">
+                        <input type="text" 
+                               class="chat-input" 
+                               id="chatInput" 
+                               placeholder="Escribe un mensaje..."
+                               onkeypress="if(event.key==='Enter') sendChatMessage()">
+                        <button class="chat-send-btn" onclick="sendChatMessage()">➤</button>
+                    </div>
                 </div>
             </div>
         </div>

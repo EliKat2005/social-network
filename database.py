@@ -54,3 +54,11 @@ def get_posts_collection():
 def get_comments_collection():
     """Get comments collection"""
     return comments_collection
+
+def get_notifications_collection():
+    """Get notifications collection"""
+    return db.notifications if db is not None else None
+
+def get_messages_collection():
+    """Get messages collection"""
+    return db.messages if db is not None else None

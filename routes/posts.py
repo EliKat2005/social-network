@@ -1401,6 +1401,7 @@ def view_story(story_id):
 @posts_bp.route('/stories/<story_id>', methods=['DELETE'])
 @require_auth
 def delete_story(story_id):
+    """Delete a story (even before 24h)"""
     posts_collection = get_posts_collection()
     try:
         oid = ObjectId(story_id)
@@ -1413,6 +1414,17 @@ def delete_story(story_id):
         
     if story['user_id'] != g.current_user['_id']:
         return jsonify({'error': 'forbidden'}), 403
+    
+    # Delete the story file if exists
+    media_path = story.get('media_path')
+    if media_path:
+        full_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'static', media_path.lstrip('/static/'))
+        if os.path.exists(full_path):
+            try:
+                os.remove(full_path)
+                print(f"✅ Deleted story file: {full_path}")
+            except Exception as e:
+                print(f"⚠️ Could not delete story file: {e}")
         
     posts_collection.delete_one({'_id': oid})
     return jsonify({'message': 'story deleted'}), 200
@@ -1474,6 +1486,61 @@ def reorder_highlights():
     users_collection.update_one({'_id': g.current_user['_id']}, {'$set': {'highlights_order': [str(x) for x in new_order]}})
     
     return jsonify({'message': 'Order updated'}), 200
+
+@posts_bp.route('/profile/highlights/<story_id>', methods=['DELETE'])
+@require_auth
+def delete_highlight(story_id):
+    """Delete a highlight (remove highlighted flag but keep story)"""
+    posts_collection = get_posts_collection()
+    
+    try:
+        oid = ObjectId(story_id)
+    except:
+        return jsonify({'error': 'Invalid ID'}), 400
+    
+    story = posts_collection.find_one({'_id': oid, 'type': 'story', 'user_id': g.current_user['_id']})
+    
+    if not story:
+        return jsonify({'error': 'Story not found'}), 404
+    
+    # Remove highlight
+    posts_collection.update_one(
+        {'_id': oid},
+        {
+            '$set': {'is_highlighted': False},
+            '$unset': {'highlight_title': ''}
+        }
+    )
+    
+    return jsonify({'message': 'Highlight removed'}), 200
+
+@posts_bp.route('/profile/highlights/<story_id>/title', methods=['PUT'])
+@require_auth
+def update_highlight_title(story_id):
+    """Update highlight title/label"""
+    posts_collection = get_posts_collection()
+    data = request.get_json() or {}
+    title = data.get('title', '').strip()
+    
+    if not title or len(title) > 50:
+        return jsonify({'error': 'Title must be 1-50 characters'}), 400
+    
+    try:
+        oid = ObjectId(story_id)
+    except:
+        return jsonify({'error': 'Invalid ID'}), 400
+    
+    story = posts_collection.find_one({'_id': oid, 'type': 'story', 'user_id': g.current_user['_id']})
+    
+    if not story:
+        return jsonify({'error': 'Story not found'}), 404
+    
+    posts_collection.update_one(
+        {'_id': oid},
+        {'$set': {'highlight_title': title}}
+    )
+    
+    return jsonify({'message': 'Title updated', 'title': title}), 200
 
 @posts_bp.route('/report', methods=['POST'])
 @require_auth
